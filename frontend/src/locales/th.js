@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "ยังมี {0} ท่าที่ต้องตรวจสอบ จะทำตามที่แสดง",
   "{0} exercises are still marked to check. They are done as shown.": "ยังมี {0} ท่าที่ต้องตรวจสอบ ทั้งหมดจะทำตามที่แสดง",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "คัดลอกการออกกำลังกายเป็นข้อความย่อ",
   "Paste workout": "วางการออกกำลังกาย",
   "Paste the workout here.": "วางการออกกำลังกายที่นี่",
   "There is no workout in this text. Make sure you copied all of it.": "ไม่มีการออกกำลังกายในข้อความนี้ ตรวจดูว่าคัดลอกมาครบแล้ว",

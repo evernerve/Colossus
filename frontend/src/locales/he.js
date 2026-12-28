@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "עוד לבדיקה: {0}. יבוצע כפי שמוצג.",
   "{0} exercises are still marked to check. They are done as shown.": "עוד לבדיקה: {0}. יבוצע כפי שמוצג.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "העתקת האימון כטקסט תמציתי",
   "Paste workout": "הדבקת אימון",
   "Paste the workout here.": "אפשר להדביק את האימון כאן.",
   "There is no workout in this text. Make sure you copied all of it.": "אין אימון בטקסט הזה. כדאי לוודא שהכול הועתק.",

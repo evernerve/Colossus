@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "{0} تمرین هنوز باید بررسی شود. همان‌طور که نشان داده شده انجام می‌شود.",
   "{0} exercises are still marked to check. They are done as shown.": "{0} تمرین هنوز باید بررسی شوند. همان‌طور که نشان داده شده انجام می‌شوند.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "کپی تمرین به‌صورت متن فشرده",
   "Paste workout": "چسباندن تمرین",
   "Paste the workout here.": "تمرین را اینجا بچسبان.",
   "There is no workout in this text. Make sure you copied all of it.": "در این متن تمرینی نیست. مطمئن شو همهٔ آن را کپی کرده‌ای.",

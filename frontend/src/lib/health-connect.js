@@ -125,7 +125,7 @@ const clip = s => {
   return s.slice(0, n) + '…'
 }
 
-// The exercises and sets as "Copy as text" writes them, without its heading: the title already
+// The exercises and sets as workoutText writes them, without its heading: the title already
 // carries the name, and Health Connect shows the date and the duration itself.
 function sessionNotes(w, opts) {
   const blocks = workoutText(w, opts).split('\n\n').slice(1)

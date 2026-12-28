@@ -728,7 +728,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <Switch aria-label={t('Preview before starting')} checked={S.previewStart === true}
             onChange={v => update(s => { if (v) s.previewStart = true; else delete s.previewStart })} />
         </Row>
-        {/* Copy workout as compact text in a workout's menu and Paste beside Start (components/WorkoutPaste.jsx). */}
+        {/* Copy as text in a workout's menu and Paste beside Start (components/WorkoutPaste.jsx). */}
         <Row icon="copy" iconTint="var(--blue)" title={t('Copy and paste workouts')}
           subtitle={t('Copy in a workout’s menu, paste beside Start. A workout file opens either way.')}>
           <Switch aria-label={t('Copy and paste workouts')} checked={S.claudeButtons !== false}

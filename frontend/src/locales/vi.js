@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "Còn {0} bài cần kiểm tra. Bài này được xử lý như đang hiện.",
   "{0} exercises are still marked to check. They are done as shown.": "Còn {0} bài cần kiểm tra. Các bài này được xử lý như đang hiện.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "Sao chép buổi tập dạng văn bản gọn",
   "Paste workout": "Dán buổi tập",
   "Paste the workout here.": "Dán buổi tập vào đây.",
   "There is no workout in this text. Make sure you copied all of it.": "Không có buổi tập nào trong văn bản này. Hãy kiểm tra xem đã sao chép hết chưa.",

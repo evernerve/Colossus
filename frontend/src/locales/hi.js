@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "{0} व्यायाम अभी जाँचना बाकी है। यह जैसा दिख रहा है वैसा ही होगा।",
   "{0} exercises are still marked to check. They are done as shown.": "{0} व्यायाम अभी जाँचने बाकी हैं। ये जैसे दिख रहे हैं वैसे ही होंगे।",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "वर्कआउट को छोटे टेक्स्ट में कॉपी करें",
   "Paste workout": "वर्कआउट पेस्ट करें",
   "Paste the workout here.": "वर्कआउट यहाँ पेस्ट करें।",
   "There is no workout in this text. Make sure you copied all of it.": "इस टेक्स्ट में कोई वर्कआउट नहीं है। देखें कि पूरा कॉपी हुआ है।",

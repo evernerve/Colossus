@@ -463,7 +463,7 @@ function workoutListItem(S, w, unit, speedUnit, m, id, lead = '') {
   const ms = workoutDuration(w)
   const facts = [ms >= 60000 ? fmtDur(ms) : '', fmtVol(sessionVolume(w, S), unit), t('{0} sets', workSetsOf(w))].filter(Boolean).join(' · ')
   const rows = workoutUnits(w).flat().map((e, j) => {
-    // Written the way "Copy as text" writes it ("100 kg × 5"); these are stored weights, which are in
+    // Written the way workoutText writes it ("100 kg × 5"); these are stored weights, which are in
     // the profile's unit.
     const sets = (e.sets || []).filter(s => !isWarmupRow(s) && hasCompletedWork(s)).map(s => setLabel(e.id, s, e.target, speedUnit, unit))
     if (!sets.length) return ''

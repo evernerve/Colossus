@@ -1,5 +1,5 @@
-// A finished workout as plain text, for "Copy as text" in its detail sheet (Discord 'Improvement
-// ideas'): something to paste into a chat, a coach's spreadsheet or a notes app. The sets are the
+// A finished workout as readable text, for the notes of a Health Connect session (health-connect.js).
+// "Copy as text" writes the shorter text of workout-exchange.ts instead. The sets are the
 // same labels the history shows, so a drop-set or a rest-pause set reads the same in both.
 // i18n-core rather than i18n, like history.js: nothing here needs the React half.
 import { setLabel, sessionSections, workoutVolume } from './history.ts'

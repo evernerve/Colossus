@@ -114,7 +114,7 @@ describe('workout detail', () => {
     expect(detail.textContent).not.toContain('Exercise history')
   })
 
-  it('copies the workout as text, with the note as it stands in the box', async () => {
+  it('copies the workout as the short text, with the note as it stands in the box', async () => {
     const writeText = vi.fn(() => Promise.resolve())
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
     const w = workout([{ id: lifts[0], target: { mode: 'reps' }, sets: [done(60, 5, { phase: 'warmup' }), done(80, 5)] }])
@@ -130,18 +130,15 @@ describe('workout detail', () => {
     await act(async () => { option.click() })
     expect(writeText).toHaveBeenCalledTimes(1)
     const text = writeText.mock.calls[0][0]
-    expect(text.split('\n')[0]).toMatch(/^Push · /)
-    expect(text).toContain('\n80 kg × 5\n')
-    expect(text).not.toContain('60×5')
-    expect(text.endsWith('\n\nGood day')).toBe(true)
+    expect(text.split('\n')[0]).toMatch(/^Colossus workout: Push, /)
+    expect(text.split('\n')[1]).toBe('Note: Good day')
+    expect(text).toContain(`[${lifts[0]}]: 60x5w, 80x5`)
     expect(toast).toHaveBeenCalledWith('Copied')
   })
 
-  // One rule for both: a superset paired across two routines of a combined session is shown apart
-  // in the sheet, each under its own routine, and the copied text does not call it a superset.
-  it('groups a combined session\'s supersets the same way in the sheet and in the copied text', async () => {
-    const writeText = vi.fn(() => Promise.resolve())
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
+  // A superset paired across two routines of a combined session is shown apart in the sheet, each
+  // under its own routine.
+  it('groups a combined session\'s supersets each under its own routine', () => {
     const w = workout([
       { id: lifts[0], rid: 'A', sg: 'x', target: { mode: 'reps' }, sets: [done(40, 10)] },
       { id: lifts[1], rid: 'B', sg: 'x', target: { mode: 'reps' }, sets: [done(20, 12)] },
@@ -152,9 +149,6 @@ describe('workout detail', () => {
     const host = mountTopSheet()
     expect(host.querySelector('.wd-ss')).toBeNull()
     expect(host.querySelectorAll('.wd-ex')).toHaveLength(3)
-    const option = workoutOption(host, 'Copy as text')
-    await act(async () => { option.click() })
-    expect(writeText.mock.calls[0][0]).not.toContain('Superset')
   })
 
   it('says so when the clipboard refuses', async () => {
@@ -249,7 +243,7 @@ describe('workout detail: one options row instead of a column of buttons', () =>
     const menu = mountTopSheet()
     const groups = [...menu.querySelectorAll('.menu-group')].map(g => [...g.querySelectorAll('.menu-item .tt')].map(e => e.textContent))
     expect(groups).toEqual([
-      ['Copy workout as compact text', 'Change date & time', 'Change duration', 'Save as routine'],
+      ['Change date & time', 'Change duration', 'Save as routine'],
       ['Share with a friend', 'Share as image', 'Copy as text', 'Save as PDF', 'Export as .fit file'],
       ['Delete workout'],
     ])

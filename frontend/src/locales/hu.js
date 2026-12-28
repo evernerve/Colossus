@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "{0} gyakorlat még ellenőrzésre vár. A látható módon kerül feldolgozásra.",
   "{0} exercises are still marked to check. They are done as shown.": "{0} gyakorlat még ellenőrzésre vár. A látható módon kerülnek feldolgozásra.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "Edzés másolása tömör szövegként",
   "Paste workout": "Edzés beillesztése",
   "Paste the workout here.": "Illeszd be ide az edzést.",
   "There is no workout in this text. Make sure you copied all of it.": "Ebben a szövegben nincs edzés. Nézd meg, hogy az egészet kimásoltad-e.",

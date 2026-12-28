@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "بانتظار المراجعة: {0}. سيُنفَّذ كما هو معروض.",
   "{0} exercises are still marked to check. They are done as shown.": "بانتظار المراجعة: {0}. سيُنفَّذ كما هو معروض.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "نسخ التمرين كنص مختصر",
   "Paste workout": "لصق تمرين",
   "Paste the workout here.": "الصق التمرين هنا.",
   "There is no workout in this text. Make sure you copied all of it.": "لا يوجد تمرين في هذا النص. تأكد من أنك نسخته كاملًا.",

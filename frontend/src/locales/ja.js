@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "未確認の種目が {0} 件あります。表示どおりに処理されます。",
   "{0} exercises are still marked to check. They are done as shown.": "未確認の種目が {0} 件あります。すべて表示どおりに処理されます。",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "ワークアウトを短いテキストでコピー",
   "Paste workout": "ワークアウトを貼り付け",
   "Paste the workout here.": "ここにワークアウトを貼り付けてください。",
   "There is no workout in this text. Make sure you copied all of it.": "このテキストにワークアウトはありません。全体をコピーしたか確認してください。",

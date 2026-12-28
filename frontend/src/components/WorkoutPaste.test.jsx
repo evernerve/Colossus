@@ -16,6 +16,7 @@ vi.mock('./StartSheets.jsx', () => ({ startOrPreview: ids => m.started.push(ids)
 import Home from '../views/Home.jsx'
 import History from '../views/History.jsx'
 import { openWorkoutText, pasteWorkoutSheet, useWorkoutFiles } from './WorkoutPaste.jsx'
+import { workoutOptionsSheet } from '../sheets.jsx'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 
@@ -45,7 +46,7 @@ describe('copying and pasting workouts', () => {
     await show(<Home />)
     const start = host.querySelector('.home-start')
     expect([...start.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent)).toEqual(['Start an empty workout', 'Paste workout'])
-    expect(button('Copy workout as compact text')).toBeUndefined()
+    expect(button('Copy as text')).toBeUndefined()
   })
 
   it('copies one workout from the "..." on its card in History, without opening the card', async () => {
@@ -59,7 +60,7 @@ describe('copying and pasting workouts', () => {
     await show(sheets[0](close))
     const items = [...host.querySelectorAll('.menu-item')]
     expect(items.map(x => x.textContent)).toEqual(expect.arrayContaining(['Edit workout', 'Repeat today', 'Delete workout']))
-    await click(items.find(x => x.textContent.includes('Copy workout as compact text')))
+    await click(items.find(x => x.textContent.includes('Copy as text')))
     expect(m.copied).toHaveLength(1)
     expect(m.copied[0]).toMatch(/^Colossus workout: Push, 2026-12-22, kg\n.*\[0025\]: 60x8$/)
   })
@@ -93,10 +94,16 @@ describe('copying and pasting workouts', () => {
     expect(useStore.getState().S.queue).toBeNull()
   })
 
-  it('hides the paste button when the setting is off', async () => {
+  it('hides both buttons when the setting is off', async () => {
     useStore.getState().update(s => { s.claudeButtons = false })
     await show(<Home />)
     expect(host.querySelector('[aria-label="Paste workout"]')).toBeNull()
+    const sheets = []
+    useUI.setState({ openSheet: render => { sheets.push(render); return { close } } })
+    workoutOptionsSheet({ id: 'w1', d: '2026-12-22', name: 'Push', prs: [], entries: [] })
+    await show(sheets[0](close))
+    expect(host.textContent).toContain('Share as image')
+    expect(host.textContent).not.toContain('Copy as text')
   })
 
   it('starts a workout opened from a file', () => {

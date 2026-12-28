@@ -1,4 +1,4 @@
-// Copy a workout as compact text, paste one back (docs/WORKOUT_EXCHANGE.md). The phone is the only place the
+// Copy a workout as text, paste one back (docs/WORKOUT_EXCHANGE.md). The phone is the only place the
 // training log lives: a workout's menu in History copies it as text to take anywhere (a coach, a chat), and the
 // next one comes back as a .colossus file, or pasted.
 //
@@ -24,7 +24,11 @@ const MAX_ANSWER = 100000
 
 const num = (v: unknown): string => String(Math.round((Number(v) || 0) * 100) / 100)
 const oneLine = (v: unknown, max = 300): string => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
-const nameOf = (id: string): string => oneLine(exOr(id)?.n || id, 80)
+/** `kept` is the name the entry was logged under: all that is left of a deleted exercise. */
+const nameOf = (id: string, kept?: unknown): string => {
+  const ex = exOr(id)
+  return oneLine((ex.missing && kept) || ex.n || id, 80)
+}
 const load = (w: unknown): string => (Number(w) ? num(w) : 'bw')
 
 /** One logged set: "60x8", warm-ups "40x5w", then failure, effort and the set's own note. */
@@ -74,7 +78,7 @@ export function compactText(S: State, w: Workout): string {
     ...(oneLine(w.note) ? [`Note: ${oneLine(w.note, 500)}`] : []),
     ...(w.entries || []).map(e => {
       const planned = e.planned || e.target
-      return `${nameOf(e.id)} [${e.id}]: ${setsText(e) || 'skipped'}`
+      return `${nameOf(e.id, e.n)} [${e.id}]: ${setsText(e) || 'skipped'}`
         + (planned && (planned.sets || planned.reps) ? ` | plan ${slotText(planned, e.id)}` : '')
         + (isOptional(e) ? ' | optional' : '')
         + ((w.prs || []).includes(e.id) ? ' | record' : '')

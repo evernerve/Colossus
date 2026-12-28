@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "{0}টি ব্যায়াম এখনও দেখা বাকি। যেমন দেখানো হয়েছে তেমনই হবে।",
   "{0} exercises are still marked to check. They are done as shown.": "{0}টি ব্যায়াম এখনও দেখা বাকি। সবগুলো যেমন দেখানো হয়েছে তেমনই হবে।",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "ওয়ার্কআউট সংক্ষিপ্ত টেক্সট হিসেবে কপি করুন",
   "Paste workout": "ওয়ার্কআউট পেস্ট করুন",
   "Paste the workout here.": "ওয়ার্কআউটটি এখানে পেস্ট করুন।",
   "There is no workout in this text. Make sure you copied all of it.": "এই টেক্সটে কোনো ওয়ার্কআউট নেই। পুরোটা কপি করেছেন কি না দেখুন।",

@@ -27,7 +27,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "{0} esercizio è ancora da controllare. Verrà gestito come mostrato.",
   "{0} exercises are still marked to check. They are done as shown.": "{0} esercizi sono ancora da controllare. Verranno gestiti come mostrato.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "Copia l’allenamento come testo compatto",
   "Paste workout": "Incolla allenamento",
   "Paste the workout here.": "Incolla qui l’allenamento.",
   "There is no workout in this text. Make sure you copied all of it.": "In questo testo non c’è nessun allenamento. Controlla di averlo copiato tutto.",

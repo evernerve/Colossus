@@ -28,7 +28,7 @@ const STAT_SIZE = 64
 
 /**
  * What the card says. `unit` is the profile's, `nameOf(entry)` the exercise's display name — the
- * same pair "Copy as text" takes (workoutText). Sets are work sets, as the volume is: warm-ups are
+ * same pair workoutText takes. Sets are work sets, as the volume is: warm-ups are
  * left out of both, the way they are left out of records and progression everywhere else. A
  * per-side set counts once per side, as the workout screen counts it. `levels` is the finish
  * summary's muscle map for this one session (levelsOf over loadOfWorkouts), null when no set

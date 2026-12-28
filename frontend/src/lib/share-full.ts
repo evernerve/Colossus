@@ -2,7 +2,7 @@
 // friend or a coach, the way other lifting apps share a session. This file decides what the
 // picture lists; lib/share-card.js lays it out and paints it like every other share card.
 //
-// The sets read exactly as the workout's detail sheet and "Copy as text" write them (setLabel):
+// The sets read exactly as the workout's detail sheet and workoutText write them (setLabel):
 // weight × reps with the exercise's own unit, holds in minutes and seconds, cardio as time,
 // distance and pace, a per-side set as "L … · R …", a drop-set with its drops. Superset members
 // stay together under one group, grouped the way the detail sheet groups them (sessionSections).

@@ -24,7 +24,6 @@ export const PT_BR_OVERRIDES = {
   "{0} exercise is still marked to check. It is done as shown.": "{0} exercício ainda precisa ser conferido. Ele fica como mostrado.",
   "{0} exercises are still marked to check. They are done as shown.": "{0} exercícios ainda precisam ser conferidos. Eles ficam como mostrado.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "Copiar treino como texto compacto",
   "Paste workout": "Colar treino",
   "Paste the workout here.": "Cole o treino aqui.",
   "There is no workout in this text. Make sure you copied all of it.": "Não há nenhum treino neste texto. Confira se você copiou tudo.",

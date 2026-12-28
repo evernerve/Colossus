@@ -1,10 +1,10 @@
 # Copy and paste workouts
 
-The training log stays on the phone. One workout at a time goes out as compact text, to a coach or an
+The training log stays on the phone. One workout at a time goes out as short text, to a coach or an
 AI chat, and the next one comes back as a file or as text. The app sends nothing itself.
 
-1. History, the **...** on a workout (or Workout options in its sheet), **Copy workout as compact
-   text**.
+1. History, the **...** on a workout (or Workout options in its sheet), **Copy as text**
+   under Share.
 2. Paste it wherever the next workout is made. The text has no instructions: whoever answers needs
    to know this page.
 3. Open the `.colossus` file that comes back, and the workout starts. Or copy the answer and use

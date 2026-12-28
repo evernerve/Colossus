@@ -22,6 +22,11 @@ const answer = (block, before = 'Bench moved well.\n```json\n', after = '\n```\n
 const PLAN = { gymplan: 1, template: 'r1', unit: 'kg', note: 'Both sets near 8', exercises: [{ id: '0025', rest: 150, sets: ['40x5w', '62.5x8', '62.5x8'] }] }
 
 describe('compactText', () => {
+  it('keeps the logged name of an exercise that has since been deleted', () => {
+    const w = { id: 'w1', d: '2026-12-22', name: 'Push', prs: [], entries: [{ id: 'gone', n: 'My sled', sets: [{ w: 60, r: 8, done: true }] }] }
+    expect(compactText({ unit: 'kg' }, w)).toContain('My sled [gone]: 60x8')
+  })
+
   it('has the one workout, set by set, and nothing else', () => {
     const S = state()
     const text = compactText(S, S.workouts[1])

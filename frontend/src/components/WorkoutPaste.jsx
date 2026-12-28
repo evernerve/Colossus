@@ -1,6 +1,6 @@
 // Workouts as text and files (lib/workout-exchange.ts, docs/WORKOUT_EXCHANGE.md): a .colossus file opened with the app
 // starts at once, and the paste button beside Start takes the answer as text, shows the workout in it
-// and saves it only when the user says so. "Copy workout as compact text" is in a workout's menu (sheets.jsx
+// and saves it only when the user says so. "Copy as text" is in a workout's menu (sheets.jsx
 // workoutOptionsSheet). Nothing is sent anywhere by the app.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
@@ -135,7 +135,7 @@ export function useWorkoutFiles(ready) {
 
 /** The small paste button beside Start on the Workout tab. */
 export function PasteButton() {
-  // Settings → Workout: it can be put away, with Copy workout as compact text in a workout's menu; a file still opens.
+  // Settings → Workout: it can be put away, with Copy as text in a workout's menu; a file still opens.
   // (The key keeps the name the setting was first saved under.)
   const shown = useStore(s => s.S.claudeButtons !== false)
   if (!shown) return null

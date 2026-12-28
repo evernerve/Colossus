@@ -24,7 +24,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "還有 {0} 個動作待檢查。將依顯示的方式處理。",
   "{0} exercises are still marked to check. They are done as shown.": "還有 {0} 個動作待檢查。都將依顯示的方式處理。",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "將訓練複製為精簡文字",
   "Paste workout": "貼上訓練",
   "Paste the workout here.": "在這裡貼上訓練。",
   "There is no workout in this text. Make sure you copied all of it.": "這段文字裡沒有訓練。請確認已完整複製。",

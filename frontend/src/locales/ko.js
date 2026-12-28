@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "아직 확인할 운동이 {0}개 있어요. 보이는 대로 처리돼요.",
   "{0} exercises are still marked to check. They are done as shown.": "아직 확인할 운동이 {0}개 있어요. 모두 보이는 대로 처리돼요.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "운동을 간결한 텍스트로 복사",
   "Paste workout": "운동 붙여넣기",
   "Paste the workout here.": "여기에 운동을 붙여넣으세요.",
   "There is no workout in this text. Make sure you copied all of it.": "이 텍스트에는 운동이 없습니다. 전체를 복사했는지 확인하세요.",

@@ -61,7 +61,7 @@ Colossus changes the part you touch. openGym's engine underneath decides the nex
 
 ### Copy and paste workouts
 
-Copy a workout as compact text, talk it over with a coach or in an AI chat, and open the answer as the next one. The format is in
+Copy a workout as text, talk it over with a coach or in an AI chat, and open the answer as the next one. The format is in
 [docs/WORKOUT_EXCHANGE.md](docs/WORKOUT_EXCHANGE.md).
 
 <picture>

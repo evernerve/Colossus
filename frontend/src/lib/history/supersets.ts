@@ -92,7 +92,7 @@ export function supersetUnits(items: Grouped[]): number[][] {
 // the order each first appears), the entries with no routine together, and inside each section its
 // superset units. Indexes point into `entries`. A superset never spans two sections — in a combined
 // session the last exercise of one routine can be paired with the first of the next, and they are
-// read back apart, each under its own routine. The detail sheet and "Copy as text" both group a
+// read back apart, each under its own routine. The detail sheet and workoutText both group a
 // workout through this, so the text never shows a superset the sheet does not.
 export function sessionSections(entries: Grouped[] | null | undefined): SessionSection[] {
   const list = Array.isArray(entries) ? entries : []

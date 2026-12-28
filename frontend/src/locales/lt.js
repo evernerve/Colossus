@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "Dar nepatikrinta: {0}. Bus atlikta taip, kaip rodoma.",
   "{0} exercises are still marked to check. They are done as shown.": { one: "{0} pratimas dar nepatikrintas. Bus atlikta taip, kaip rodoma.", few: "{0} pratimai dar nepatikrinti. Bus atlikta taip, kaip rodoma.", many: "{0} pratimo dar nepatikrinta. Bus atlikta taip, kaip rodoma.", other: "{0} pratimų dar nepatikrinta. Bus atlikta taip, kaip rodoma." },
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "Kopijuoti treniruotę kaip glaustą tekstą",
   "Paste workout": "Įklijuoti treniruotę",
   "Paste the workout here.": "Įklijuok treniruotę čia.",
   "There is no workout in this text. Make sure you copied all of it.": "Šiame tekste treniruotės nėra. Patikrink, ar nukopijavai viską.",

@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "Ещё не проверено: {0}. Будет сделано так, как показано.",
   "{0} exercises are still marked to check. They are done as shown.": { one: "{0} упражнение ещё не проверено. Будет сделано так, как показано.", few: "{0} упражнения ещё не проверены. Будет сделано так, как показано.", many: "{0} упражнений ещё не проверены. Будет сделано так, как показано." },
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "Копировать тренировку кратким текстом",
   "Paste workout": "Вставить тренировку",
   "Paste the workout here.": "Вставь тренировку сюда.",
   "There is no workout in this text. Make sure you copied all of it.": "В этом тексте нет тренировки. Проверь, что текст скопирован целиком.",

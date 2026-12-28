@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "{0} liike on vielä tarkistamatta. Se tehdään kuten näkyy.",
   "{0} exercises are still marked to check. They are done as shown.": "{0} liikettä on vielä tarkistamatta. Ne tehdään kuten näkyy.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "Kopioi treeni tiiviinä tekstinä",
   "Paste workout": "Liitä treeni",
   "Paste the workout here.": "Liitä treeni tähän.",
   "There is no workout in this text. Make sure you copied all of it.": "Tässä tekstissä ei ole treeniä. Tarkista, että kopioit sen kokonaan.",

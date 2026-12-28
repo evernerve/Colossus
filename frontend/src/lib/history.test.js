@@ -1115,7 +1115,7 @@ describe('superset editing', () => {
   })
 })
 
-// The one grouping the detail sheet and "Copy as text" share: per routine first, supersets inside.
+// The one grouping the detail sheet and workoutText share: per routine first, supersets inside.
 describe('sessionSections', () => {
   it('splits by routine in the order each first appears and pairs supersets only inside a section', () => {
     const entries = [

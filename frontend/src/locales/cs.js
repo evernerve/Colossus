@@ -25,7 +25,6 @@ export default {
   "{0} exercise is still marked to check. It is done as shown.": "Ještě ke kontrole: {0}. Provede se to tak, jak je zobrazeno.",
   "{0} exercises are still marked to check. They are done as shown.": "Ještě ke kontrole: {0}. Provede se to tak, jak je zobrazeno.",
   // --- Copy a workout as compact text, paste one (components/WorkoutPaste.jsx) ---
-  "Copy workout as compact text": "Kopírovat trénink jako stručný text",
   "Paste workout": "Vložit trénink",
   "Paste the workout here.": "Vlož trénink sem.",
   "There is no workout in this text. Make sure you copied all of it.": "V tomto textu není žádný trénink. Zkontroluj, že je zkopírovaný celý.",
