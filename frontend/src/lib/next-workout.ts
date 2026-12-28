@@ -1,4 +1,4 @@
-// The next workout, planned from outside the app (Claude's answer pasted in, claude-share.ts): one
+// The next workout, planned from outside the app (a workout pasted or opened, workout-exchange.ts): one
 // of the profile's routines, with the exact sets to do, put in front of the user to start when ready.
 //
 // Two existing pieces carry it, so every app, watch and reminder reads it as it reads any plan:
@@ -33,7 +33,7 @@ export interface NextWorkoutInput {
 export interface NextProblem { field: string; problem: string }
 interface TargetRow { w?: number; r?: number; sec?: number; rest?: number; warmup?: true }
 export interface NextTarget {
-  rid: string; d: ISODate; until?: ISODate; unit: 'kg' | 'lb'; by: string; note?: string
+  rid: string; d: ISODate; until?: ISODate; unit: 'kg' | 'lb'; by?: string; note?: string
   ex: { id: string; slot?: number; rows: TargetRow[] }[]
   off?: boolean; used?: string; _ts: number
 }
@@ -79,13 +79,14 @@ export function planNextWorkout(S: State, input: NextWorkoutInput, now: number =
   if (!input.date && ((q && !mine && queueRemaining(S, dayFrom(now, 0)).length) || S.scheduleMode === 'rotation')) {
     problems.push({ field: 'date', problem: 'another plan already decides which workout is next (a rotation or a coach week): pass the date this workout is for' })
   }
+  const by = String(input.by || '').trim()
   const note = String(input.note || '').trim().slice(0, NEXT_NOTE_MAX)
   const target: NextTarget = {
     rid: routine.id,
     d: input.date || dayFrom(now, 0),
     ...(input.date ? {} : { until: dayFrom(now, OPEN_DAYS) }),
     unit: input.unit === 'kg' || input.unit === 'lb' ? input.unit : S.unit === 'lb' ? 'lb' : 'kg',
-    by: String(input.by || '').trim() || 'Claude',
+    ...(by ? { by } : {}),
     ...(note ? { note } : {}),
     ex,
     _ts: now,
@@ -123,7 +124,7 @@ export function planNextWorkout(S: State, input: NextWorkoutInput, now: number =
       setDayPick(S, target.d, null)
     }
     // strict: only a workout started after this plan finishes it, whatever an earlier one was named.
-    S.queue = { ids: [routine.id], since: now, startsOn: target.d, label: target.by, strict: true, [MARK]: true }
+    S.queue = { ids: [routine.id], since: now, startsOn: target.d, ...(by ? { label: by } : {}), strict: true, [MARK]: true }
   }
   return { id, target }
 }

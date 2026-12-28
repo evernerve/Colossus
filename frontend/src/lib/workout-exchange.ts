@@ -1,13 +1,13 @@
-// Copy for Claude, paste from Claude (docs/CLAUDE_SHARE.md). The phone is the only place the
-// training log lives: a workout's menu in History copies it as text for a chat with Claude, and the
-// answer comes back as a .colossus file, or pasted.
+// Copy a workout as compact text, paste one back (docs/WORKOUT_EXCHANGE.md). The phone is the only place the
+// training log lives: a workout's menu in History copies it as text to take anywhere (a coach, a chat), and the
+// next one comes back as a .colossus file, or pasted.
 //
-//   textForClaude(S, w)         one workout set by set, short: nothing else is in it
-//   readClaudeAnswer(text)      finds the plan block in an answer → plan, or null
-//   applyClaudePlan(S, plan)    that plan as the next workout (next-workout.ts), S mutated only
+//   compactText(S, w)         one workout set by set, short: nothing else is in it
+//   readPastedWorkout(text)      finds the plan block in an answer → plan, or null
+//   applyPastedWorkout(S, plan)    that plan as the next workout (next-workout.ts), S mutated only
 //                               when all of it fits → { routine, target } or { problems }
 //
-// The text and the problems are for Claude, so they are English on purpose and never go through t().
+// The text and the problems are part of the format, so they are English on purpose and never go through t().
 import { isOptional } from './optional.ts'
 import { modeOf, isPerSide } from './history.ts'
 import { exOr } from './exercises.ts'
@@ -67,7 +67,7 @@ function slotText(c: RoutineSlot | Record<string, unknown>, id: string): string 
  * One workout, as short as it can be and still be judged: its sets, what was planned, records and
  * notes. Nothing about other days and no instructions: the chat it is pasted in keeps those.
  */
-export function textForClaude(S: State, w: Workout): string {
+export function compactText(S: State, w: Workout): string {
   const min = w.start && w.end && w.end > w.start ? Math.round((w.end - w.start) / 60000) : 0
   return [
     ['Colossus workout: ' + (oneLine(w.name, 80) || 'Workout'), w.d, ...(min ? [`${min} min`] : []), S.unit === 'lb' ? 'lb' : 'kg', ...(w.bw ? [`body weight ${num(w.bw)}`] : [])].join(', '),
@@ -83,7 +83,7 @@ export function textForClaude(S: State, w: Workout): string {
   ].join('\n')
 }
 
-export interface ClaudePlan { template?: string; new?: string; unit?: string; note?: string; date?: string; exercises: { id: string; rest?: number; optional?: boolean; sets: string[] }[] }
+export interface PastedWorkout { template?: string; new?: string; unit?: string; note?: string; date?: string; exercises: { id: string; rest?: number; optional?: boolean; sets: string[] }[] }
 
 const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
@@ -104,16 +104,16 @@ function blockAt(text: string, from: number): string | null {
  * The plan in a pasted answer, whatever stands around it; the last one when there are several.
  * null when there is none. A phone keyboard's curly quotes are taken as straight ones.
  */
-export function readClaudeAnswer(input: unknown): ClaudePlan | null {
+export function readPastedWorkout(input: unknown): PastedWorkout | null {
   const raw = String(input ?? '').slice(0, MAX_ANSWER)
   for (const text of [raw, raw.replace(/[“”„]/g, '"').replace(/\u00a0/g, ' ')]) {
-    let found: ClaudePlan | null = null
+    let found: PastedWorkout | null = null
     for (let at = text.indexOf('{'); at >= 0; at = text.indexOf('{', at + 1)) {
       const block = blockAt(text, at)
       if (!block) continue
       try {
         const v: unknown = JSON.parse(block)
-        if (isMap(v) && 'gymplan' in v) { found = v as unknown as ClaudePlan; at += block.length - 1 }
+        if (isMap(v) && 'gymplan' in v) { found = v as unknown as PastedWorkout; at += block.length - 1 }
       } catch { /* not this one */ }
     }
     if (found) return found
@@ -141,7 +141,7 @@ const realDate = (d: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(d) && isoOf(
 export type ApplyResult = { routine: Routine; target: NextTarget; created: boolean; problems?: undefined } | { problems: NextProblem[] }
 
 /** Puts a plan in `S`. Everything is checked first: with problems, `S` is exactly as it was. */
-export function applyClaudePlan(S: State, plan: ClaudePlan, now: number = Date.now()): ApplyResult {
+export function applyPastedWorkout(S: State, plan: PastedWorkout, now: number = Date.now()): ApplyResult {
   const problems: NextProblem[] = []
   const bad = (field: string, problem: string): void => { problems.push({ field, problem }) }
   const p = plan as unknown as Record<string, unknown>
@@ -219,7 +219,7 @@ export function applyClaudePlan(S: State, plan: ClaudePlan, now: number = Date.n
     }),
   }, now)
   if (planned.problems) {
-    // Claude may never have seen the template, so a wrong exercise is answered with the right ones.
+    // Whoever made it may never have seen the template, so a wrong exercise is answered with the right ones.
     const holds = planned.problems.some(x => x.problem.includes(' is not in ')) ? [{ field: 'template', problem: `"${oneLine(routine.name, 60)}" holds: ${(routine.ex || []).map(c => `${nameOf(c.id)} [${c.id}]`).join(', ')}` }] : []
     return { problems: [...planned.problems, ...holds] }
   }
@@ -245,17 +245,17 @@ function sameTemplate(S: State, name: string, wanted: string[]): { routine: Rout
 }
 
 /** Whether the workout in progress is this plan's own: the same template with the same rows. */
-export function isRunning(S: State, plan: ClaudePlan): boolean {
+export function isRunning(S: State, plan: PastedWorkout): boolean {
   const targets = (S as Record<string, unknown>).sessionTargets as Record<string, NextTarget> | undefined
   const entries = ((S.active as { entries?: { sessionTarget?: { id?: string } }[] } | null)?.entries) || []
   const id = entries.find(e => e?.sessionTarget?.id)?.sessionTarget?.id
   const now = id ? targets?.[id] : undefined
   if (!now) return false
-  const tried = applyClaudePlan(structuredClone(S), plan)
+  const tried = applyPastedWorkout(structuredClone(S), plan)
   const key = (x: NextTarget): string => JSON.stringify([x.rid, x.unit, x.ex])
   return !tried.problems && key(tried.target) === key(now)
 }
 
-/** The problems as a line each, to copy back to Claude. */
+/** The problems as a line each, to copy back to whoever made it. */
 export const problemsText = (problems: NextProblem[]): string =>
   ['The app could not take this workout:', ...problems.map(p => `- ${p.field}: ${p.problem}`), 'Please send the whole block again, corrected.'].join('\n')

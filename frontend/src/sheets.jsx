@@ -131,7 +131,7 @@ import { stampWorkout } from './lib/sync-merge.ts'
 import { hrLabel } from './lib/heart-rate.js'
 import { weeklyWeights } from './lib/bodyweight.js'
 import { workoutText } from './lib/workout-text.js'
-import { textForClaude } from './lib/claude-share.ts'
+import { compactText } from './lib/workout-exchange.ts'
 import ShareWorkout from './components/ShareWorkout.jsx'
 import { streakInfo } from './lib/streak.ts'
 import { streakWeeks } from './lib/streak-explain.js'
@@ -3949,7 +3949,7 @@ export function workoutOptionsSheet(w, { close = () => {}, card = false } = {}) 
   // Matched the way the edits above are, not by id: a workout from before ids has none, and
   // filtering on `x.id !== undefined` took every other one of them with it.
   const deleteWorkout = () => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.') + mediaGoesToo(S().workouts.find(x => sameWorkout(x, w))), confirmText: t('Delete'), danger: true, onConfirm: () => { useStore.getState().update(s => { s.workouts = s.workouts.filter(x => !sameWorkout(x, w)) }); close(); toast(t('Workout deleted')) } })
-  const copyForClaude = async () => toast(await copyText(textForClaude(S(), saved())) ? t('Copied. Now paste it in your chat with Claude.') : t('Could not copy'))
+  const copyCompact = async () => toast(await copyText(compactText(S(), saved())) ? t('Copied') : t('Could not copy'))
   const editWorkout = () => {
     try { useStore.getState().update(s => { editCompletedSession(s, saved()) }); nav('/workout') }
     catch (e) { toast(t(e.message)) }
@@ -3962,7 +3962,8 @@ export function workoutOptionsSheet(w, { close = () => {}, card = false } = {}) 
     title: w.name || t('Workout'),
     sections: [
       { items: [
-        ...(S().claudeButtons !== false ? [{ id: 'claude', icon: 'copy', label: t('Copy for Claude'), onClick: copyForClaude }] : []),
+        // The id and the key are the ones already saved in people's settings.
+        ...(S().claudeButtons !== false ? [{ id: 'claude', icon: 'copy', label: t('Copy workout as compact text'), onClick: copyCompact }] : []),
         // The workout's own sheet has these two as buttons.
         ...(card ? [
           { id: 'edit', icon: 'pencil', label: t('Edit workout'), disabled: busy, onClick: editWorkout },

@@ -59,10 +59,10 @@ Colossus changes the part you touch. openGym's engine underneath decides the nex
   <img src="docs/media/diagrams/next-light.webp" width="100%" alt="After 77.5 kg for 4 sets of 8: every rep done gives 80 kg, one or two misses stay at 77.5 kg, a third miss in a row goes back to 70 kg.">
 </picture>
 
-### Workouts from Claude
+### Copy and paste workouts
 
-Copy a workout, talk it over in a chat, and open the answer as the next one. The format is in
-[docs/CLAUDE_SHARE.md](docs/CLAUDE_SHARE.md).
+Copy a workout as compact text, talk it over with a coach or in an AI chat, and open the answer as the next one. The format is in
+[docs/WORKOUT_EXCHANGE.md](docs/WORKOUT_EXCHANGE.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/diagrams/claude-dark.webp">
