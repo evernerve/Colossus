@@ -427,12 +427,10 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, hero, editing, onTogg
     const side = isSideSet(row) ? (!row.sides.L.done ? row.sides.L : row.sides.R) : row
     return recordHint({ w: side.w, r: side.r }, recBase, formulaOf(S))
   })() : null
-  // Gold is for the first set of the exercise that sets a record, so it stays rare; the rest of what
-  // is done is green.
-  const goldAt = recs ? recs.findIndex(k => k?.length > 0) : -1
-  const recClass = i => (goldAt === i && entry.sets[i]?.done ? ' rec' : '')
+  // Every done set that beats the record so far is gold; the rest of what is done is green.
+  const recClass = i => (recs?.[i]?.length > 0 && entry.sets[i]?.done ? ' rec' : '')
   const recordLine = i => <>
-    {recs?.[i]?.length > 0 && (!hero || goldAt === i) && <RecordMark kinds={recs[i]} assisted={recBase.assisted} />}
+    {recs?.[i]?.length > 0 && <RecordMark kinds={recs[i]} assisted={recBase.assisted} />}
     {!dense && hint && hintAt === i && <RecordHintLine hint={hint} assisted={recBase.assisted} />}
   </>
   const bestKept = (H.exWeights[entry.id] || {}).w || 0
@@ -3044,7 +3042,7 @@ function ActiveWorkout() {
       {rest}{block(at)}
     </>
   }
-  // What the rest says: the records of the set it follows (gold on the exercise's first only), and
+  // What the rest says: the records of the set it follows (gold), and
   // what comes after it.
   const restSays = () => {
     const tm = useUI.getState().timer
@@ -3052,7 +3050,7 @@ function ActiveWorkout() {
     let kinds = null
     if (e && tm.forSet != null && liveRecordsOn(S) && modeAt(tm.forIdx) === 'reps') {
       const f = formulaOf(S), all = entryRecords(e, recordBaseline(sessionHistory(S), e.id, { as: entryDbLoad(e), formula: f }), f)
-      if (all.findIndex(k => k?.length > 0) === tm.forSet) kinds = all[tm.forSet]
+      if (all[tm.forSet]?.length > 0) kinds = all[tm.forSet]
     }
     const n = nextOpenSet(A.entries, cur)
     let next = null

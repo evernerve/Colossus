@@ -273,6 +273,10 @@ body:has(.restwater.on) .whdr.one.stick{background:none}
 /* a record is gold, everything else done is green */
 /* Both fade out towards the ends of the row. */
 :root:not([data-green-sets]) .wk-sets.wk-sets .done.setrow{border-radius:0;background:var(--fill);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--green) 8.399999999999999%,transparent) 14%,color-mix(in srgb,var(--green) 20.4%,transparent) 32%,color-mix(in srgb,var(--green) 24%,transparent) 50%,color-mix(in srgb,var(--green) 20.4%,transparent) 68%,color-mix(in srgb,var(--green) 8.399999999999999%,transparent) 86%,transparent)}
+/* The drops and bursts of a finished set are finished with it. */
+:root:not([data-green-sets]) .wk-sets .subrow.done{background:var(--fill);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--green) 8.399999999999999%,transparent) 14%,color-mix(in srgb,var(--green) 20.4%,transparent) 32%,color-mix(in srgb,var(--green) 24%,transparent) 50%,color-mix(in srgb,var(--green) 20.4%,transparent) 68%,color-mix(in srgb,var(--green) 8.399999999999999%,transparent) 86%,transparent)}
+:root:not([data-green-sets]) .wk-sets .subrow.done>*{opacity:1}
+:root:not([data-green-sets]) .wk-sets .subrow.done .stp{background:none}
 .setrow.rec,.setrow-side.rec{background:var(--fill)!important;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 10.5%,transparent) 14%,color-mix(in srgb,var(--gold) 25.5%,transparent) 32%,color-mix(in srgb,var(--gold) 30%,transparent) 50%,color-mix(in srgb,var(--gold) 25.5%,transparent) 68%,color-mix(in srgb,var(--gold) 10.5%,transparent) 86%,transparent)!important}
 :root .wk-sets.wk-sets :is(.setrow,.setrow-side).rec .chk.on{background:var(--gold);color:var(--on-gold)}
 .setrec{color:var(--gold-txt);font-weight:550}

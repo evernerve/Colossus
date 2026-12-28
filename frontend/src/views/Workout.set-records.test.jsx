@@ -60,6 +60,14 @@ describe('records on the set in the workout', () => {
     // The hint moved to the next open set: 70 × 6, under the 8 reps done at 80.
     expect(container.querySelector('.setrec-hint').textContent).toMatch(/% of your best e1RM/)
   })
+  it('every set that beats the record so far is gold, not only the first', () => {
+    mount()
+    const S = clone(useStore.getState().S)
+    S.active.entries[0].sets = [{ w: 82.5, r: 8, done: true }, { w: 70, r: 6, done: true }, { w: 85, r: 8, done: true }, { w: 90, r: 8, done: false }]
+    act(() => useStore.setState({ S }))
+    expect([...container.querySelectorAll('.setrow')].map(r => r.classList.contains('rec'))).toEqual([true, false, true, false])
+    expect(container.querySelectorAll('.setrec')).toHaveLength(2)
+  })
   it('the switches hide the trophy and the hint, and keep the sound out', () => {
     mount({ liveRecords: false, recordHints: false })
     const tick = container.querySelectorAll('.setrow')[1].querySelector('[role="checkbox"], input[type="checkbox"], button.ck, .ck')
