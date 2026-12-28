@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { setUpdaterBuild } from '../lib/build-caps.js'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -138,7 +139,9 @@ describe('Settings — in-app update check', () => {
     mocks.MOBILE = true
     mocks.android = true
     mocks.channel = 'personal'
-    await mount()
+    setUpdaterBuild(true)
+    try { await mount() } finally { setUpdaterBuild(false) }
+    expect(host.textContent).not.toContain('What’s new in this version')   // openGym's notes
     expect(mocks.checkForUpdate).not.toHaveBeenCalled()
     expect(mocks.forget).toHaveBeenCalledTimes(1)
     await act(async () => { checkRow().click(); await Promise.resolve() })

@@ -1,6 +1,11 @@
 // This app is Colossus, a private version of openGym. The texts and their translations are shared
 // with openGym, so the name is swapped as a text is shown and never in the keys.
 export const APP_NAME = 'Colossus'
+
+/** The version people see. A Colossus release counts for itself, 1, 2, 3: the build carries that
+ *  number behind openGym's version ("1.4.7+3", vite.config.js) and only the number is shown. A
+ *  build without one shows what it has. */
+export const versionLabel = (version: string): string => /\+(\d+)$/.exec(version)?.[1] ?? version
 // Its own folder in Documents: openGym clears old copies out of Documents/openGym, and two apps
 // must not tidy up after each other.
 export const BACKUP_DIR = APP_NAME

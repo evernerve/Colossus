@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks an APK of Colossus (flavour "personal", app/build.gradle, docs/COLOSSUS_UPDATES.md)
 # is one the phone can install over the last: the package, the committed test key and, for a
-# release, its version code. Also that it can update itself and brought nothing from Google Play
+# release, its version. That it is called Colossus. Also that it can update itself and brought nothing from Google Play
 # services or Garmin along. Needs ANDROID_HOME.
 #
 #   scripts/android/check-personal.sh app.apk [release number]
@@ -15,8 +15,10 @@ fail=0
 no() { echo "$apk: $1"; fail=1; }
 badging=$("$bt/aapt2" dump badging "$apk")
 grep -q "^package: name='com.evernerve.colossus.offline.test'" <<<"$badging" || no "not the package on the phone (com.evernerve.colossus.offline.test)"
+grep -qx "application-label:'Colossus'" <<<"$badging" || no "it is not called Colossus: $(grep -m1 '^application-label:' <<<"$badging")"
 if [ -n "$build" ]; then
   grep -q "versionCode='$((100000 + build))'" <<<"$badging" || no "its version code is not $((100000 + build))"
+  grep -q "versionName='$build'" <<<"$badging" || no "its version is not $build"
 fi
 for p in INTERNET REQUEST_INSTALL_PACKAGES; do
   grep -q "uses-permission: name='android.permission.$p'" <<<"$badging" || no "does not ask for $p, so it cannot update itself"

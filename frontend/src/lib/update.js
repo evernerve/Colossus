@@ -17,7 +17,7 @@ import { APK_VARIANTS, APK_VARIANT } from './apk-variant.js'
 
 // Which repository's releases update this build: Colossus's own, never openGym's, whose app is another one.
 // VITE_UPDATE_REPO names a different repository.
-export const updateRepo = (env = import.meta.env || {}) => env.VITE_UPDATE_REPO || 'evernerve/openGym'
+export const updateRepo = (env = import.meta.env || {}) => env.VITE_UPDATE_REPO || 'evernerve/Colossus'
 const REPO = updateRepo()
 const LATEST_URL = `https://api.github.com/repos/${REPO}/releases/latest`
 export const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`
@@ -68,15 +68,16 @@ export async function checkForUpdate({ fresh = false } = {}) {
   return cached
 }
 
-// Colossus releases (docs/COLOSSUS_UPDATES.md) are tagged colossus-<openGym version>-<number>, and
-// only the number counts: it goes up with every release while the version stays openGym's. An app
-// built from one knows its number as build metadata, "1.4.7+3"; any other build is number 0.
-const BUILD_TAG = /^colossus-(\d+\.\d+\.\d+)-(\d+)$/
+// Colossus releases (docs/COLOSSUS_UPDATES.md) are tagged colossus-3.0.0-3 (the first ones had openGym's
+// version there: colossus-1.4.7-1), and only the last number counts. It is Colossus's version. An
+// app built from one knows it as build metadata, "1.4.7+3"; any other build is number 0.
+// The tag keeps this shape: the app on the phone, from release 1 on, takes no other for an update.
+const BUILD_TAG = /^colossus-\d+\.\d+\.\d+-(\d+)$/
 export function colossusUpdate(tag, installed = __APP_VERSION__) {
   const m = BUILD_TAG.exec(tag || '')
   if (!m) return null
   const have = /\+(\d+)$/.exec(installed)
-  return { latestVersion: `${m[1]}+${m[2]}`, hasUpdate: Number(m[2]) > (have ? Number(have[1]) : 0) }
+  return { latestVersion: m[1], hasUpdate: Number(m[1]) > (have ? Number(have[1]) : 0) }
 }
 // What changed, as the release says it: its "- " lines, without Markdown's marks.
 export const releaseNotes = body => String(body || '').split(/\r?\n/).map(l => /^\s*[-*]\s+(.+)$/.exec(l)?.[1].replace(/[*`]/g, '').trim()).filter(Boolean).slice(0, 8)
