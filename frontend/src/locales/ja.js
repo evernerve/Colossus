@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "理由をコピー",
   "Save as next workout": "次のトレーニングとして保存",
   "Saved. It’s ready on the Workout tab.": "保存しました。トレーニングタブに用意できています。",
-  "Copy and paste workouts": "ワークアウトのコピーと貼り付け",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "コピーはワークアウトのメニュー、貼り付けは開始ボタンの横。ワークアウトファイルはどちらでも開けます。",
+  "The small button beside Start. A workout file opens either way.": "開始ボタンの横にある小さなボタンです。ワークアウトファイルはどちらでも開けます。",
   "Saved for {0}.": "{0}の分として保存しました。",
   "This file could not be opened.": "このファイルを開けませんでした。",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

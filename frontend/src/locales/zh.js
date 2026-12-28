@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "复制原因",
   "Save as next workout": "保存为下次训练",
   "Saved. It’s ready on the Workout tab.": "已保存。已在“训练”标签页准备好。",
-  "Copy and paste workouts": "复制和粘贴训练",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "复制在训练的菜单里，粘贴在开始按钮旁。无论开关，训练文件都能打开。",
+  "The small button beside Start. A workout file opens either way.": "开始按钮旁的小按钮。无论开关，训练文件都能打开。",
   "Saved for {0}.": "已保存到 {0}。",
   "This file could not be opened.": "无法打开此文件。",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

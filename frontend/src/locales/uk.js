@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "Скопіювати причину",
   "Save as next workout": "Зберегти як наступне тренування",
   "Saved. It’s ready on the Workout tab.": "Збережено. Воно чекає на вкладці «Тренування».",
-  "Copy and paste workouts": "Копіювання та вставлення тренувань",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Копіювання в меню тренування, вставлення поруч із кнопкою початку. Файл тренування відкриється в будь-якому разі.",
+  "The small button beside Start. A workout file opens either way.": "Маленька кнопка поруч із кнопкою початку. Файл тренування відкриється в будь-якому разі.",
   "Saved for {0}.": "Збережено на {0}.",
   "This file could not be opened.": "Не вдалося відкрити цей файл.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

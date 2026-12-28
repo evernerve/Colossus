@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "Copia el motiu",
   "Save as next workout": "Desa com a pròxim entrenament",
   "Saved. It’s ready on the Workout tab.": "Desat. El tens a punt a la pestanya Entrenament.",
-  "Copy and paste workouts": "Copiar i enganxar entrenaments",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Copiar al menú d’un entrenament, enganxar al costat d’Iniciar. Un fitxer d’entrenament s’obre igualment.",
+  "The small button beside Start. A workout file opens either way.": "El botó petit al costat d’Iniciar. Un fitxer d’entrenament s’obre igualment.",
   "Saved for {0}.": "Desat per al {0}.",
   "This file could not be opened.": "No s’ha pogut obrir aquest fitxer.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

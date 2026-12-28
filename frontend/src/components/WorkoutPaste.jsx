@@ -135,7 +135,7 @@ export function useWorkoutFiles(ready) {
 
 /** The small paste button beside Start on the Workout tab. */
 export function PasteButton() {
-  // Settings → Workout: it can be put away, with Copy as text in a workout's menu; a file still opens.
+  // Settings → Workout: it can be put away; Copy as text stays, and a file still opens.
   // (The key keeps the name the setting was first saved under.)
   const shown = useStore(s => s.S.claudeButtons !== false)
   if (!shown) return null

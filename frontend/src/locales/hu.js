@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "Ok másolása",
   "Save as next workout": "Mentés következő edzésként",
   "Saved. It’s ready on the Workout tab.": "Mentve. Az Edzés lapon vár rád.",
-  "Copy and paste workouts": "Edzések másolása és beillesztése",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Másolás az edzés menüjében, beillesztés az Indítás mellett. Az edzésfájl így is, úgy is megnyílik.",
+  "The small button beside Start. A workout file opens either way.": "A kis gomb az Indítás mellett. Az edzésfájl így is, úgy is megnyílik.",
   "Saved for {0}.": "Mentve erre a napra: {0}.",
   "This file could not be opened.": "Ezt a fájlt nem sikerült megnyitni.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

@@ -62,7 +62,7 @@ describe('copying and pasting workouts', () => {
     expect(items.map(x => x.textContent)).toEqual(expect.arrayContaining(['Edit workout', 'Repeat today', 'Delete workout']))
     await click(items.find(x => x.textContent.includes('Copy as text')))
     expect(m.copied).toHaveLength(1)
-    expect(m.copied[0]).toMatch(/^Colossus workout: Push, 2026-12-22, kg\n.*\[0025\]: 60x8$/)
+    expect(m.copied[0]).toMatch(/^Colossus workout: Push\n2026-12-22, weights in kg\n\n.*\[0025\]\nSets: 60 kg x 8$/)
   })
 
   it('shows a pasted workout, saves it, and the tab offers it today', async () => {
@@ -94,7 +94,7 @@ describe('copying and pasting workouts', () => {
     expect(useStore.getState().S.queue).toBeNull()
   })
 
-  it('hides both buttons when the setting is off', async () => {
+  it('hides only the paste button when the setting is off', async () => {
     useStore.getState().update(s => { s.claudeButtons = false })
     await show(<Home />)
     expect(host.querySelector('[aria-label="Paste workout"]')).toBeNull()
@@ -102,8 +102,7 @@ describe('copying and pasting workouts', () => {
     useUI.setState({ openSheet: render => { sheets.push(render); return { close } } })
     workoutOptionsSheet({ id: 'w1', d: '2026-12-22', name: 'Push', prs: [], entries: [] })
     await show(sheets[0](close))
-    expect(host.textContent).toContain('Share as image')
-    expect(host.textContent).not.toContain('Copy as text')
+    expect(host.textContent).toContain('Copy as text')
   })
 
   it('starts a workout opened from a file', () => {

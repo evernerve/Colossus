@@ -11,11 +11,11 @@ AI chat, and the next one comes back as a file or as text. The app sends nothing
    **Paste workout**, the small button beside **Start an empty workout**: the app shows the workout,
    and **Save as next workout** keeps it for whenever you train next (14 days) or for its date.
 
-Settings → Workout → **Copy and paste workouts** turns both buttons off.
+Settings → Workout → **Paste workout** hides that button. **Copy as text** and workout files work either way.
 
 ## As a file (Android)
 
-Tap the file, or share it to Colossus: the workout starts at once, without the check-in or weigh-in, whether or not the buttons are shown.
+Tap the file, or share it to Colossus: the workout starts at once, without the check-in or weigh-in, whether or not the paste button is shown.
 
 - The file holds the JSON object below and is named like `push-day.colossus`. Text around the object does
   no harm, so sharing a whole chat answer as text works too. At most 256 KB.
@@ -39,15 +39,21 @@ Code: `frontend/src/lib/workout-exchange.ts` (both formats), `frontend/src/lib/n
 ## What the copied text holds
 
 ```
-Colossus workout: Push, 2026-12-22, 62 min, kg
+Colossus workout: Push
+2026-12-22, 62 min, weights in kg
 Note: Slept badly
-Barbell Bench Press [0025]: 40x5w, 60x8 RIR2, 60x7 F | plan 2x8 at 60 | record | note: grip slipped
+
+Barbell Bench Press [0025], new record
+Warm-up: 40 kg x 5
+Sets: 60 kg x 8 (2 reps left), 60 kg x 7 (to failure)
+Planned: 2 x 8 at 60 kg
+Note: grip slipped
 ```
 
 One workout and nothing else: done sets with warm-ups, what was planned, records, notes, length.
 
-`60x8` is weight x reps in the unit on the first line. `bw` bodyweight, `w` warm-up, `F` to failure,
-`RIR2` / `RPE8` effort, `20x8>15x6` a drop set, `L10x8/R10x7` both sides, `[0025]` an exercise id.
+A set is weight x reps, a plan is sets x reps. In brackets after a set: reps left or RPE, to failure,
+drops, rest-pause and the set's own note. `[0025]` is the exercise's id, for the answer.
 
 ## The answer
 

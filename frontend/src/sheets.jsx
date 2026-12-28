@@ -3974,8 +3974,7 @@ export function workoutOptionsSheet(w, { close = () => {}, card = false } = {}) 
         // A picture of the workout is a way to share it like the others, not Motivation's
         // (Discord): it stays with the module off, only its streak line goes (ShareWorkout).
         { id: 'image', icon: 'share', label: t('Share as image'), onClick: shareAsImage },
-        // Settings → Workout → Copy and paste workouts; the key is the one already saved in people's settings.
-        ...(S().claudeButtons !== false ? [{ id: 'text', icon: 'copy', label: t('Copy as text'), onClick: copyAsText }] : []),
+        { id: 'text', icon: 'copy', label: t('Copy as text'), onClick: copyAsText },
         { id: 'pdf', icon: 'note', label: t('Save as PDF'), onClick: saveAsPdf },
         { id: 'fit', icon: 'download', label: t('Export as .fit file'), onClick: exportFit },
       ] },

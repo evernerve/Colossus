@@ -130,9 +130,9 @@ describe('workout detail', () => {
     await act(async () => { option.click() })
     expect(writeText).toHaveBeenCalledTimes(1)
     const text = writeText.mock.calls[0][0]
-    expect(text.split('\n')[0]).toMatch(/^Colossus workout: Push, /)
-    expect(text.split('\n')[1]).toBe('Note: Good day')
-    expect(text).toContain(`[${lifts[0]}]: 60x5w, 80x5`)
+    expect(text.split('\n')[0]).toBe('Colossus workout: Push')
+    expect(text.split('\n')[2]).toBe('Note: Good day')
+    expect(text).toContain(`[${lifts[0]}]\nWarm-up: 60 kg x 5\nSets: 80 kg x 5`)
     expect(toast).toHaveBeenCalledWith('Copied')
   })
 

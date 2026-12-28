@@ -24,21 +24,37 @@ const PLAN = { gymplan: 1, template: 'r1', unit: 'kg', note: 'Both sets near 8',
 describe('compactText', () => {
   it('keeps the logged name of an exercise that has since been deleted', () => {
     const w = { id: 'w1', d: '2026-12-22', name: 'Push', prs: [], entries: [{ id: 'gone', n: 'My sled', sets: [{ w: 60, r: 8, done: true }] }] }
-    expect(compactText({ unit: 'kg' }, w)).toContain('My sled [gone]: 60x8')
+    expect(compactText({ unit: 'kg' }, w)).toContain('My sled [gone]\nSets: 60 kg x 8')
   })
 
   it('has the one workout, set by set, and nothing else', () => {
     const S = state()
     const text = compactText(S, S.workouts[1])
-    expect(text.split('\n')).toHaveLength(3)
-    expect(text).toContain('Colossus workout: Push, 2026-12-22, 62 min, kg\nNote: Slept badly\n')
-    expect(text).toContain('[0025]: 40x5w, 60x8 RIR2, 60x7 F | plan 2x8 at 60 | record | note: grip slipped')
+    const [head, bench, ...rest] = text.split('\n\n')
+    expect(rest).toEqual([])
+    expect(head).toBe('Colossus workout: Push\n2026-12-22, 62 min, weights in kg\nNote: Slept badly')
+    expect(bench.split('\n')).toEqual([
+      expect.stringMatching(/^Barbell Bench Press \[0025\], new record$/),
+      'Warm-up: 40 kg x 5',
+      'Sets: 60 kg x 8 (2 reps left), 60 kg x 7 (to failure)',
+      'Planned: 2 x 8 at 60 kg',
+      'Note: grip slipped',
+    ])
     expect(text).not.toMatch(/2026-12-15|Legs|gymplan/)
+  })
+  it('writes rest-pause, effort, set notes, a planned range and a skipped exercise', () => {
+    const entries = [
+      { id: 'a', target: { sets: 3, reps: 10, repsMin: 8, weight: 60 }, sets: [set(60, 8, { type: 'restpause', clusters: [{ r: 3, restSec: 15 }, { r: 2, restSec: 15 }] }), set(60, 8, { rir: 1 }), set(60, 8, { rpe: 8.5, note: 'slow' })] },
+      { id: 'b', sets: [{ w: 20, r: 8, done: false }] },
+    ]
+    const text = compactText(state(), workout(TODAY, 60, { entries }))
+    expect(text).toContain('Sets: 60 kg x 8 (rest-pause, then 3, 2), 60 kg x 8 (1 rep left), 60 kg x 8 (RPE 8.5; "slow")\nPlanned: 3 x 8-10 at 60 kg')
+    expect(text).toMatch(/\[b\]\nSkipped$/)
   })
   it('writes holds, cardio, drops, bodyweight and both sides, and an empty workout', () => {
     const entries = [{ id: 'a', sets: [{ sec: 45, w: 0, done: true }, { min: 20, speed: 10, incline: 2, done: true }, set(20, 8, { type: 'dropset', drops: [{ w: 15, r: 6 }] }), set(0, 12), { done: true, sides: { L: { w: 10, r: 8 }, R: { w: 10, r: 7 } } }] }]
-    expect(compactText(state(), workout(TODAY, 60, { entries }))).toContain('45s, 20min 10km/h 2%, 20x8>15x6, bwx12, L10x8/R10x7')
-    expect(compactText(state({ unit: 'lb' }), { id: 'x', d: TODAY, name: '', entries: [] })).toBe('Colossus workout: Workout, 2026-12-23, lb')
+    expect(compactText(state(), workout(TODAY, 60, { entries }))).toContain('Sets: 45 s, 20 min 10 km/h 2% incline, 20 kg x 8 (dropped to 15 kg x 6), bodyweight x 12, left 10 kg x 8 / right 10 kg x 7')
+    expect(compactText(state({ unit: 'lb' }), { id: 'x', d: TODAY, name: '', entries: [] })).toBe('Colossus workout: Workout\n2026-12-23, weights in lb')
   })
 })
 

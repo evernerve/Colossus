@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "Kopírovat důvod",
   "Save as next workout": "Uložit jako další trénink",
   "Saved. It’s ready on the Workout tab.": "Uloženo. Čeká na kartě Trénink.",
-  "Copy and paste workouts": "Kopírování a vkládání tréninků",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Kopírování v nabídce tréninku, vložení vedle tlačítka Start. Soubor s tréninkem se otevře vždy.",
+  "The small button beside Start. A workout file opens either way.": "Malé tlačítko vedle tlačítka Start. Soubor s tréninkem se otevře vždy.",
   "Saved for {0}.": "Uloženo na {0}.",
   "This file could not be opened.": "Tento soubor se nepodařilo otevřít.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

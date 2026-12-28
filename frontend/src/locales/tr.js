@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "Nedeni kopyala",
   "Save as next workout": "Sonraki antrenman olarak kaydet",
   "Saved. It’s ready on the Workout tab.": "Kaydedildi. Antrenman sekmesinde hazır.",
-  "Copy and paste workouts": "Antrenmanları kopyala ve yapıştır",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Kopyalama antrenmanın menüsünde, yapıştırma Başlat’ın yanında. Antrenman dosyası her durumda açılır.",
+  "The small button beside Start. A workout file opens either way.": "Başlat’ın yanındaki küçük düğme. Antrenman dosyası her durumda açılır.",
   "Saved for {0}.": "{0} için kaydedildi.",
   "This file could not be opened.": "Bu dosya açılamadı.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

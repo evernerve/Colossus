@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "Grund kopieren",
   "Save as next workout": "Als nächstes Training speichern",
   "Saved. It’s ready on the Workout tab.": "Gespeichert. Es liegt im Tab Training bereit.",
-  "Copy and paste workouts": "Trainings kopieren und einfügen",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Kopieren im Menü eines Trainings, Einfügen neben Start. Eine Trainingsdatei öffnet sich so oder so.",
+  "The small button beside Start. A workout file opens either way.": "Die kleine Taste neben Start. Eine Trainingsdatei öffnet sich so oder so.",
   "Saved for {0}.": "Gespeichert für {0}.",
   "This file could not be opened.": "Diese Datei ließ sich nicht öffnen.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

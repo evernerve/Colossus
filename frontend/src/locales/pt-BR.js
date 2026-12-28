@@ -31,8 +31,7 @@ export const PT_BR_OVERRIDES = {
   "Copy the reason": "Copiar o motivo",
   "Save as next workout": "Salvar como próximo treino",
   "Saved. It’s ready on the Workout tab.": "Salvo. Está pronto na aba Treino.",
-  "Copy and paste workouts": "Copiar e colar treinos",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Copiar no menu de um treino, colar ao lado de Iniciar. Um arquivo de treino abre de qualquer forma.",
+  "The small button beside Start. A workout file opens either way.": "O botão pequeno ao lado de Iniciar. Um arquivo de treino abre de qualquer forma.",
   "Saved for {0}.": "Salvo para {0}.",
   "This file could not be opened.": "Não foi possível abrir este arquivo.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "העתקת הסיבה",
   "Save as next workout": "שמירה כאימון הבא",
   "Saved. It’s ready on the Workout tab.": "נשמר. הוא מחכה בלשונית אימון.",
-  "Copy and paste workouts": "העתקה והדבקה של אימונים",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "העתקה בתפריט של אימון, הדבקה ליד כפתור ההתחלה. קובץ אימון נפתח בכל מקרה.",
+  "The small button beside Start. A workout file opens either way.": "הכפתור הקטן ליד כפתור ההתחלה. קובץ אימון נפתח בכל מקרה.",
   "Saved for {0}.": "נשמר עבור {0}.",
   "This file could not be opened.": "לא ניתן לפתוח את הקובץ הזה.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "이유 복사",
   "Save as next workout": "다음 운동으로 저장",
   "Saved. It’s ready on the Workout tab.": "저장했습니다. 운동 탭에 준비되어 있습니다.",
-  "Copy and paste workouts": "운동 복사 및 붙여넣기",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "복사는 운동 메뉴에, 붙여넣기는 시작 버튼 옆에 있습니다. 운동 파일은 꺼져 있어도 열립니다.",
+  "The small button beside Start. A workout file opens either way.": "시작 버튼 옆의 작은 버튼입니다. 운동 파일은 꺼져 있어도 열립니다.",
   "Saved for {0}.": "{0} 운동으로 저장했습니다.",
   "This file could not be opened.": "이 파일을 열 수 없습니다.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

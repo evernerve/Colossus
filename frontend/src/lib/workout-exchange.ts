@@ -15,7 +15,7 @@ import { isFailureSet, isWarmupRow } from './workout-model.ts'
 import { createRoutine } from './routine-write.ts'
 import { resolveExercise } from './log-workout.ts'
 import { planNextWorkout } from './next-workout.ts'
-import { isoOf } from './format.ts'
+import { capWords, isoOf } from './format.ts'
 import type { NextProblem, NextSet, NextTarget } from './next-workout.ts'
 import type { Entry, Routine, RoutineSlot, SetRow, State, Workout } from '../types/model.ts'
 
@@ -27,64 +27,78 @@ const oneLine = (v: unknown, max = 300): string => String(v ?? '').replace(/\s+/
 /** `kept` is the name the entry was logged under: all that is left of a deleted exercise. */
 const nameOf = (id: string, kept?: unknown): string => {
   const ex = exOr(id)
-  return oneLine((ex.missing && kept) || ex.n || id, 80)
+  const n = oneLine((ex.missing && kept) || ex.n || id, 80)
+  return n === n.toLowerCase() ? capWords(n) : n // catalogue names are stored in lower case
 }
-const load = (w: unknown): string => (Number(w) ? num(w) : 'bw')
+type Unit = 'kg' | 'lb'
 
-/** One logged set: "60x8", warm-ups "40x5w", then failure, effort and the set's own note. */
-function setText(s: SetRow): string {
-  const extra = [
-    ...(isFailureSet(s) ? ['F'] : []),
-    ...(s.rir != null ? [`RIR${num(s.rir)}`] : []),
-    ...(s.rpe != null ? [`RPE${num(s.rpe)}`] : []),
+/** The work itself, "60 kg x 8", in one part of a set (a side, a drop) or all of it. */
+function workText(x: SetRow, unit: Unit): string {
+  if (x.min != null) return [`${num(x.min)} min`, ...(x.km != null ? [`${num(x.km)} km`] : x.speed ? [`${num(x.speed)} km/h`] : []), ...(x.incline ? [`${num(x.incline)}% incline`] : [])].join(' ')
+  const loaded = Number(x.w) ? `${num(x.w)} ${unit}` : ''
+  if (x.sec != null) return loaded ? `${loaded} x ${num(x.sec)} s` : `${num(x.sec)} s`
+  if (x.m != null) return loaded ? `${loaded} x ${num(x.m)} m` : `${num(x.m)} m`
+  return `${loaded || 'bodyweight'} x ${num(x.r)}`
+}
+
+const SIDE: Record<string, string> = { L: 'left ', R: 'right ' }
+
+/** One logged set, with what is worth knowing about it in brackets: "60 kg x 8 (2 reps left)". */
+function setText(s: SetRow, unit: Unit): string {
+  const work = s.sides && (s.sides.L || s.sides.R)
+    ? (['L', 'R'] as const).flatMap(k => (s.sides?.[k] ? [SIDE[k] + workText(s.sides[k] as SetRow, unit)] : [])).join(' / ')
+    : (SIDE[String(s.side)] || '') + workText(s, unit)
+  const drops = Array.isArray(s.drops) ? s.drops.map(d => workText(d as SetRow, unit)) : []
+  const clusters = Array.isArray(s.clusters) ? s.clusters.map(c => num((c as SetRow).r)) : []
+  const about = [
+    ...(drops.length ? [`dropped to ${drops.join(', then ')}`] : []),
+    ...(clusters.length ? [`rest-pause, then ${clusters.join(', ')}`] : []),
+    ...(isFailureSet(s) ? ['to failure'] : []),
+    ...(s.rir != null ? [`${num(s.rir)} ${Number(s.rir) === 1 ? 'rep' : 'reps'} left`] : []),
+    ...(s.rpe != null ? [`RPE ${num(s.rpe)}`] : []),
     ...(oneLine(s.note) ? [`"${oneLine(s.note, 120)}"`] : []),
   ]
-  const one = (x: SetRow): string => {
-    if (x.min != null) return `${num(x.min)}min${x.km != null ? ` ${num(x.km)}km` : x.speed ? ` ${num(x.speed)}km/h` : ''}${x.incline ? ` ${num(x.incline)}%` : ''}`
-    const w = load(x.w)
-    if (x.sec != null) return w === 'bw' ? `${num(x.sec)}s` : `${w}x${num(x.sec)}s`
-    if (x.m != null) return `${w}x${num(x.m)}m`
-    return `${w}x${num(x.r)}`
-  }
-  const sides = s.sides && (s.sides.L || s.sides.R)
-    ? (['L', 'R'] as const).flatMap(k => (s.sides?.[k] ? [k + one(s.sides[k] as SetRow)] : [])).join('/')
-    : (s.side ? String(s.side) : '') + one(s)
-  const drops = Array.isArray(s.drops) ? s.drops.map(d => '>' + one(d as SetRow)).join('') : ''
-  const kind = s.type && !['straight', 'dropset', 'warmup'].includes(String(s.type)) ? ` ${s.type}` : ''
-  return [sides + drops + (isWarmupRow(s) ? 'w' : '') + kind, ...extra].join(' ')
+  return work + (about.length ? ` (${about.join('; ')})` : '')
 }
-const setsText = (e: Entry): string => (e.sets || []).filter(s => s && s.done).map(setText).join(', ')
 
-/** What was planned: "3x8-10 at 60". */
-function slotText(c: RoutineSlot | Record<string, unknown>, id: string): string {
+/** What was planned: "3 x 8-10 at 60 kg". */
+function slotText(c: RoutineSlot | Record<string, unknown>, id: string, unit: Unit): string {
   const cfg = { ...c, id } as RoutineSlot & Record<string, unknown>
   const mode = modeOf(cfg)
   const reps = cfg.repsMin && cfg.repsMin !== cfg.reps ? `${num(cfg.repsMin)}-${num(cfg.reps)}` : num(cfg.reps)
+  return `${num(cfg.sets || 1)} x ${mode === 'cardio' ? num(cfg.min) + ' min' : mode === 'time' ? num(cfg.sec) + ' s' : reps}`
+    + (isPerSide(cfg) ? ' per side' : '')
+    + (mode !== 'cardio' && Number(cfg.weight) ? ` at ${num(cfg.weight)} ${unit}` : '')
+}
+
+/** One exercise: its name and id, then a line each for warm-up, sets, plan and note. */
+function entryText(e: Entry, w: Workout, unit: Unit): string {
+  const done = (e.sets || []).filter(s => s && s.done)
+  const line = (label: string, sets: SetRow[]): string[] => (sets.length ? [`${label}: ${sets.map(s => setText(s, unit)).join(', ')}`] : [])
+  const planned = e.planned || e.target
   return [
-    `${num(cfg.sets || 1)}x${mode === 'cardio' ? num(cfg.min) + 'min' : mode === 'time' ? num(cfg.sec) + 's' : reps}`
-      + (mode !== 'cardio' && Number(cfg.weight) ? ` at ${num(cfg.weight)}` : ''),
-    ...(isPerSide(cfg) ? ['per side'] : []),
-  ].join(', ')
+    `${nameOf(e.id, e.n)} [${e.id}]${isOptional(e) ? ', optional' : ''}${(w.prs || []).includes(e.id) ? ', new record' : ''}`,
+    ...line('Warm-up', done.filter(s => isWarmupRow(s))),
+    ...line('Sets', done.filter(s => !isWarmupRow(s))),
+    ...(done.length ? [] : ['Skipped']),
+    ...(planned && (planned.sets || planned.reps) ? [`Planned: ${slotText(planned, e.id, unit)}`] : []),
+    ...(oneLine(e.note) ? [`Note: ${oneLine(e.note)}`] : []),
+  ].join('\n')
 }
 
 /**
- * One workout, as short as it can be and still be judged: its sets, what was planned, records and
- * notes. Nothing about other days and no instructions: the chat it is pasted in keeps those.
+ * One workout, to be read by a person at a glance and by whoever plans the next one: its sets, what
+ * was planned, records and notes. Nothing about other days and no instructions, so it stays short.
  */
 export function compactText(S: State, w: Workout): string {
+  const unit: Unit = S.unit === 'lb' ? 'lb' : 'kg'
   const min = w.start && w.end && w.end > w.start ? Math.round((w.end - w.start) / 60000) : 0
-  return [
-    ['Colossus workout: ' + (oneLine(w.name, 80) || 'Workout'), w.d, ...(min ? [`${min} min`] : []), S.unit === 'lb' ? 'lb' : 'kg', ...(w.bw ? [`body weight ${num(w.bw)}`] : [])].join(', '),
+  const head = [
+    'Colossus workout: ' + (oneLine(w.name, 80) || 'Workout'),
+    [w.d, ...(min ? [`${min} min`] : []), `weights in ${unit}`, ...(w.bw ? [`body weight ${num(w.bw)} ${unit}`] : [])].join(', '),
     ...(oneLine(w.note) ? [`Note: ${oneLine(w.note, 500)}`] : []),
-    ...(w.entries || []).map(e => {
-      const planned = e.planned || e.target
-      return `${nameOf(e.id, e.n)} [${e.id}]: ${setsText(e) || 'skipped'}`
-        + (planned && (planned.sets || planned.reps) ? ` | plan ${slotText(planned, e.id)}` : '')
-        + (isOptional(e) ? ' | optional' : '')
-        + ((w.prs || []).includes(e.id) ? ' | record' : '')
-        + (oneLine(e.note) ? ` | note: ${oneLine(e.note)}` : '')
-    }),
   ].join('\n')
+  return [head, ...(w.entries || []).map(e => entryText(e, w, unit))].join('\n\n')
 }
 
 export interface PastedWorkout { template?: string; new?: string; unit?: string; note?: string; date?: string; exercises: { id: string; rest?: number; optional?: boolean; sets: string[] }[] }

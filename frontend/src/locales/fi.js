@@ -32,8 +32,7 @@ export default {
   "Copy the reason": "Kopioi syy",
   "Save as next workout": "Tallenna seuraavaksi treeniksi",
   "Saved. It’s ready on the Workout tab.": "Tallennettu. Se on valmiina Treeni-välilehdellä.",
-  "Copy and paste workouts": "Treenien kopiointi ja liittäminen",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Kopiointi treenin valikossa, liittäminen Aloita-painikkeen vieressä. Treenitiedosto avautuu joka tapauksessa.",
+  "The small button beside Start. A workout file opens either way.": "Pieni painike Aloita-painikkeen vieressä. Treenitiedosto avautuu joka tapauksessa.",
   "Saved for {0}.": "Tallennettu päivälle {0}.",
   "This file could not be opened.": "Tiedostoa ei voitu avata.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---

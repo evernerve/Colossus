@@ -33,8 +33,7 @@ export default {
   "Copy the reason": "Kopiér årsagen",
   "Save as next workout": "Gem som næste træning",
   "Saved. It’s ready on the Workout tab.": "Gemt. Den ligger klar på fanen Træning.",
-  "Copy and paste workouts": "Kopiér og indsæt træninger",
-  "Copy in a workout’s menu, paste beside Start. A workout file opens either way.": "Kopiér i en trænings menu, indsæt ved siden af Start. En træningsfil åbner under alle omstændigheder.",
+  "The small button beside Start. A workout file opens either way.": "Den lille knap ved siden af Start. En træningsfil åbner under alle omstændigheder.",
   "Saved for {0}.": "Gemt til {0}.",
   "This file could not be opened.": "Filen kunne ikke åbnes.",
   // --- Community: someone else's routine or exercise says it is community-made (Discord 12-11) ---
