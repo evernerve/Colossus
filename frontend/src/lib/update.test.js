@@ -7,7 +7,7 @@ import { setUpdaterBuild } from './build-caps.js'
 
 describe('updateRepo', () => {
   it('is openGym\'s own repository, or the one the build names (a fork\'s)', () => {
-    expect(updateRepo({})).toBe('evernerve/openGym')
+    expect(updateRepo({})).toBe('evernerve/Colossus')
     expect(updateRepo({ VITE_UPDATE_REPO: 'someone/openGym' })).toBe('someone/openGym')
   })
 })
@@ -83,7 +83,7 @@ describe('checkForUpdate', () => {
   it('asks GitHub for the latest published release (never a draft or a beta)', async () => {
     mockFetch({ tag_name: 'v' + __APP_VERSION__, assets: [] })
     await checkForUpdate()
-    expect(globalThis.fetch.mock.calls[0][0]).toBe('https://api.github.com/repos/evernerve/openGym/releases/latest')
+    expect(globalThis.fetch.mock.calls[0][0]).toBe('https://api.github.com/repos/evernerve/Colossus/releases/latest')
   })
 
   it('reports no update when the latest release matches the current version', async () => {

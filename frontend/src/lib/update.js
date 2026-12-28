@@ -17,7 +17,7 @@ import { APK_VARIANTS, APK_VARIANT } from './apk-variant.js'
 
 // Which repository's releases update this build: Colossus's own, never openGym's, whose app is another one.
 // VITE_UPDATE_REPO names a different repository.
-export const updateRepo = (env = import.meta.env || {}) => env.VITE_UPDATE_REPO || 'evernerve/openGym'
+export const updateRepo = (env = import.meta.env || {}) => env.VITE_UPDATE_REPO || 'evernerve/Colossus'
 const REPO = updateRepo()
 const LATEST_URL = `https://api.github.com/repos/${REPO}/releases/latest`
 export const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`

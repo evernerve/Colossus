@@ -25,7 +25,7 @@ are licensed, not free.
 Run the **Tests** workflow by hand on the branch, with the next number and what changed as `- ` lines:
 
 ```bash
-gh api -X POST repos/evernerve/openGym/actions/workflows/test.yml/dispatches -f ref=<branch> \
+gh api -X POST repos/evernerve/Colossus/actions/workflows/test.yml/dispatches -f ref=<branch> \
   -f 'inputs[release]=3' -f 'inputs[notes]=- Faster tab switching'
 ```
 

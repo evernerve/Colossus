@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="docs/media/film.mp4"><b>Watch the film</b></a> ·
-  <a href="https://github.com/evernerve/openGym/releases/latest">Get the APK</a> ·
+  <a href="https://github.com/evernerve/Colossus/releases/latest">Get the APK</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#build-it-yourself">Build it</a>
 </p>
@@ -78,7 +78,7 @@ Copy a workout, talk it over in a chat, and open the answer as the next one. The
 
 ## Get it
 
-Android 7 or newer: download the APK from the [latest release](https://github.com/evernerve/openGym/releases/latest)
+Android 7 or newer: download the APK from the [latest release](https://github.com/evernerve/Colossus/releases/latest)
 and open it. Later versions install from Settings, About & updates
 ([how updates work](docs/COLOSSUS_UPDATES.md)). It installs beside openGym and starts empty; a backup file brings your
 workouts over.
