@@ -210,7 +210,7 @@ function Schedule({ S, update, nav, mode }) {
      Every edit writes straight through saveRotation: an edit IS the save (and, for a queue
      somebody else wrote, the adoption), so there is no half-edited state to lose. `since` and
      `startsOn` carry over, so progress already logged survives a reorder. */
-  // A next workout pasted from Claude is no schedule: the week below stays what it is.
+  // A next workout pasted in is no schedule: the week below stays what it is.
   const liveQ = isNextWorkout(S.queue) ? null : queueOf(S)
   // A loop with rest days or a routine twice (#536) is edited as the whole saved sequence; its
   // pass is only the running segment of it. A simple loop shows its pass, as it always has.

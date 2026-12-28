@@ -61,7 +61,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="opengym" />
             </intent-filter>
-            <!-- A workout Claude made (WorkoutFilePlugin, docs/CLAUDE_SHARE.md), opened as a file or
+            <!-- A workout made outside the app (WorkoutFilePlugin, docs/WORKOUT_EXCHANGE.md), opened as a file or
                  shared from another app. Apps name a .json file differently, some only as text or
                  "a file", so all of those offer Colossus; the page checks what is inside. -->
             <intent-filter>

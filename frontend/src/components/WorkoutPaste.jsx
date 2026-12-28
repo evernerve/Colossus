@@ -1,6 +1,6 @@
-// Workouts from Claude (lib/claude-share.ts, docs/CLAUDE_SHARE.md): a .colossus file opened with the app
+// Workouts as text and files (lib/workout-exchange.ts, docs/WORKOUT_EXCHANGE.md): a .colossus file opened with the app
 // starts at once, and the paste button beside Start takes the answer as text, shows the workout in it
-// and saves it only when the user says so. Copy for Claude is in a workout's menu (sheets.jsx
+// and saves it only when the user says so. "Copy as text" is in a workout's menu (sheets.jsx
 // workoutOptionsSheet). Nothing is sent anywhere by the app.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
@@ -9,7 +9,7 @@ import { t } from '../lib/i18n.js'
 import { copyText } from '../lib/clipboard.js'
 import { exerciseNameText, fmtDate, fmtNum, todayISO } from '../lib/format.ts'
 import { exOr } from '../lib/exercises.ts'
-import { applyClaudePlan, isRunning, problemsText, readClaudeAnswer } from '../lib/claude-share.ts'
+import { applyPastedWorkout, isRunning, problemsText, readPastedWorkout } from '../lib/workout-exchange.ts'
 import { onWorkoutFile } from '../lib/workout-file.js'
 import { beginWorkout } from '../sheets.jsx'
 import { startOrPreview } from './StartSheets.jsx'
@@ -26,7 +26,7 @@ const isForToday = target => !!target.until || target.d === todayISO()
 
 function Preview({ result }) {
   const { routine, target, created } = result
-  return <div data-claude-preview>
+  return <div data-paste-preview>
     <h4 className="sec">{routine.name}{target.until ? '' : ' · ' + fmtDate(target.d)}</h4>
     {target.note && <div className="muted small" style={{ marginBottom: 10, lineHeight: 1.4 }}>{target.note}</div>}
     <div className="list" style={{ marginBottom: 12 }}>
@@ -40,16 +40,16 @@ function Preview({ result }) {
   </div>
 }
 
-function PasteFromClaude({ close, given = '' }) {
+function PasteWorkout({ close, given = '' }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const [text, setText] = useState(given)
-  const plan = useMemo(() => (text.trim() ? readClaudeAnswer(text) : null), [text])
+  const plan = useMemo(() => (text.trim() ? readPastedWorkout(text) : null), [text])
   // Tried on a copy: what the preview shows is what Save does.
-  const result = useMemo(() => (plan ? applyClaudePlan(structuredClone(S), plan) : null), [plan, S])
+  const result = useMemo(() => (plan ? applyPastedWorkout(structuredClone(S), plan) : null), [plan, S])
   const save = start => {
     let saved
-    update(s => { saved = applyClaudePlan(s, plan) })
+    update(s => { saved = applyPastedWorkout(s, plan) })
     if (!saved || saved.problems) return
     close()
     if (start) startOrPreview([saved.routine.id])
@@ -67,16 +67,16 @@ function PasteFromClaude({ close, given = '' }) {
     } catch { toast(t('This file could not be opened.')) }
   }
   return <>
-    <h3>{t('Paste from Claude')}</h3>
+    <h3>{t('Paste workout')}</h3>
     <textarea className="input" rows={plan ? 2 : 5} autoCapitalize="off" autoCorrect="off" spellCheck={false} value={text}
-      onChange={e => setText(e.target.value)} aria-label={t('Paste from Claude')} placeholder={t('Copy Claude’s answer and paste it here.')} style={{ marginBottom: 12 }} />
+      onChange={e => setText(e.target.value)} aria-label={t('Paste workout')} placeholder={t('Paste the workout here.')} style={{ marginBottom: 12 }} />
     {!plan && <>{/* No accept list: Android greys out a file type it does not know. */}
       <input ref={file} type="file" hidden onChange={onFile} />
       <Button icon="folder" onClick={() => file.current?.click()}>{t('Pick a file')}</Button><div style={{ height: 12 }} /></>}
-    {text.trim() && !plan && <div className="small" role="alert" style={{ color: 'var(--gold-ink)', lineHeight: 1.4 }}>{t('There is no workout in this text. Copy Claude’s whole answer.')}</div>}
+    {text.trim() && !plan && <div className="small" role="alert" style={{ color: 'var(--gold-ink)', lineHeight: 1.4 }}>{t('There is no workout in this text. Make sure you copied all of it.')}</div>}
     {result?.problems && <>
-      <div className="small" role="alert" style={{ color: 'var(--gold-ink)', marginBottom: 12, lineHeight: 1.4 }}>{t('This workout doesn’t fit yet. Copy the reason and send it to Claude.')}</div>
-      <Button icon="copy" onClick={() => copy(problemsText(result.problems), t('Copied. Now paste it in your chat with Claude.'))}>{t('Copy the reason')}</Button>
+      <div className="small" role="alert" style={{ color: 'var(--gold-ink)', marginBottom: 12, lineHeight: 1.4 }}>{t('This workout doesn’t fit yet. Copy the reason and send it to whoever made it.')}</div>
+      <Button icon="copy" onClick={() => copy(problemsText(result.problems), t('Copied'))}>{t('Copy the reason')}</Button>
     </>}
     {result?.target && <>
       <Preview result={result} />
@@ -86,7 +86,7 @@ function PasteFromClaude({ close, given = '' }) {
   </>
 }
 
-export const pasteFromClaudeSheet = (given = '') => ui().openSheet(close => <PasteFromClaude close={close} given={given} />)
+export const pasteWorkoutSheet = (given = '') => ui().openSheet(close => <PasteWorkout close={close} given={given} />)
 
 /**
  * A workout opened from a file or shared to the app: it runs at once, with no check-in or weigh-in
@@ -96,15 +96,15 @@ export const pasteFromClaudeSheet = (given = '') => ui().openSheet(close => <Pas
  */
 export function openWorkoutText(text) {
   const { S, update } = useStore.getState()
-  let plan = readClaudeAnswer(text)
-  const fits = p => !!applyClaudePlan(structuredClone(S), p).target
+  let plan = readPastedWorkout(text)
+  const fits = p => !!applyPastedWorkout(structuredClone(S), p).target
   // A rotation or a coach week decides what is next: this one was opened to train now, so today.
   if (plan && !plan.date && !fits(plan) && fits({ ...plan, date: todayISO() })) plan = { ...plan, date: todayISO() }
   // Opened again while it runs: back to it, as it stands. beginWorkout resumes, it never replaces.
   if (plan && S.active && isRunning(S, plan)) { ui().closeAll(); beginWorkout([], null); return }
-  if (!plan || !fits(plan) || S.active) { pasteFromClaudeSheet(text); return }
+  if (!plan || !fits(plan) || S.active) { pasteWorkoutSheet(text); return }
   let saved
-  update(s => { saved = applyClaudePlan(s, plan) })
+  update(s => { saved = applyPastedWorkout(s, plan) })
   if (!saved?.target) return
   // Whatever sheet was left open would lie over the workout.
   if (isForToday(saved.target)) { ui().closeAll(); beginWorkout([saved.routine.id], null) }
@@ -135,8 +135,9 @@ export function useWorkoutFiles(ready) {
 
 /** The small paste button beside Start on the Workout tab. */
 export function PasteButton() {
-  // Settings → Workout: it can be put away, with Copy for Claude in a workout's menu; a file still opens.
+  // Settings → Workout: it can be put away; Copy as text stays, and a file still opens.
+  // (The key keeps the name the setting was first saved under.)
   const shown = useStore(s => s.S.claudeButtons !== false)
   if (!shown) return null
-  return <Button variant="tinted" className="home-paste" icon="clipboard" aria-label={t('Paste from Claude')} title={t('Paste from Claude')} onClick={() => pasteFromClaudeSheet()} />
+  return <Button variant="tinted" className="home-paste" icon="clipboard" aria-label={t('Paste workout')} title={t('Paste workout')} onClick={() => pasteWorkoutSheet()} />
 }

@@ -728,10 +728,10 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <Switch aria-label={t('Preview before starting')} checked={S.previewStart === true}
             onChange={v => update(s => { if (v) s.previewStart = true; else delete s.previewStart })} />
         </Row>
-        {/* Copy for Claude in a workout's menu and Paste beside Start (components/ClaudeShare.jsx). */}
-        <Row icon="copy" iconTint="var(--blue)" title={t('Buttons for Claude')}
-          subtitle={t('Copy in a workout’s menu, paste beside Start. A workout file opens either way.')}>
-          <Switch aria-label={t('Buttons for Claude')} checked={S.claudeButtons !== false}
+        {/* The paste button beside Start (components/WorkoutPaste.jsx). The key is the one already saved. */}
+        <Row icon="clipboard" iconTint="var(--blue)" title={t('Paste workout')}
+          subtitle={t('The small button beside Start. A workout file opens either way.')}>
+          <Switch aria-label={t('Paste workout')} checked={S.claudeButtons !== false}
             onChange={v => update(s => { if (v) delete s.claudeButtons; else s.claudeButtons = false })} />
         </Row>
         {/* The quick weigh-in that opens on Start (sheets.jsx startFlow, issue #137); off skips

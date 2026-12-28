@@ -233,7 +233,7 @@ can read them. It is off until the user turns it on, and nothing is asked of Hea
 that.
 
 - **What is written:** each finished workout as an exercise session: its start and end, its name
-  as the title, the exercises and sets as "Copy as text" writes them as the notes, and a type
+  as the title, the exercises and sets written out as the notes, and a type
   (strength training as soon as one exercise is not cardio; walking, running, stationary bike,
   elliptical or stair machine for a cardio-only workout on a catalogue machine; "other" otherwise).
   Each weigh-in as a weight record, in kilograms, at its own time: a day from before (one weigh-in,

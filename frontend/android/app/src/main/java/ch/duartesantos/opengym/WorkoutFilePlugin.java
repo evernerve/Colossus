@@ -12,8 +12,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * A workout Claude made, handed to the app as a file or as text (lib/workout-file.js,
- * docs/CLAUDE_SHARE.md): "Open with" on a file and "Share" from another app both land here. The text
+ * A workout made outside the app, handed to the app as a file or as text (lib/workout-file.js,
+ * docs/WORKOUT_EXCHANGE.md): "Open with" on a file and "Share" from another app both land here. The text
  * goes to the page as the `open` event, kept until the page listens so a cold start arrives; the page
  * checks it. One that cannot be read, or is far too big for a workout, arrives as `{ failed: true }`.
  */
