@@ -128,7 +128,7 @@ export default {
   "Metres": "Metre",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "Dinlenme bitince sonraki egzersiz",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "Kartlar ve Odak düzeninde son setten sonraki dinlenme bitince sonraki egzersiz kendiliğinden gelir. Eller tebeşirde kalır.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "Kartlar ve Colossus düzeninde son setten sonraki dinlenme bitince sonraki egzersiz kendiliğinden gelir. Eller tebeşirde kalır.",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "Bir klip, cümlenin yerine çalar. Burada en fazla {0} tane olur, her biri {1} saniye. Kliplerin senindir: sadece kendi cihazlarınla eşitlenir, asla paylaşılmaz.",
   "Add a line": "Cümle ekle",
@@ -2476,7 +2476,6 @@ export default {
   'Complete set {0} to edit this one.': 'Bunu düzenlemek için {0}. seti tamamla.',
   'Delete set': 'Seti sil',
   'Exercise {0} of {1}': '{1} egzersizden {0}.',
-  'Focus': 'Odak',
   'Load': 'Yük',
   'Load ({0})': 'Yük ({0})',
   'Mark as warm-up': 'Isınma seti olarak işaretle',
@@ -2742,7 +2741,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'Burada eklenecek ağırlık yok: önce tekrar, sonra set artar.',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'Kartlar ve Odak düzeninde Geri ve İleri, bitmiş egzersizlerin üstünden atlar.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'Kartlar ve Colossus düzeninde Geri ve İleri, bitmiş egzersizlerin üstünden atlar.',
   'Skip completed exercises': 'Tamamlanan egzersizleri atla',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Bu uygulama geçiş anahtarıyla onaylayamaz. Kodu bu profille oturum açmış bir tarayıcıda oluştur ya da önce orada bir parola ekle.',
@@ -6242,6 +6241,10 @@ export default {
   'Roomy': 'Geniş',
   'Pictures in exercise lists': 'Egzersiz listelerinde resimler',
   'Round pictures': 'Yuvarlak resimler',
+  'Liquid glass': 'Sıvı cam',
+  'Only what changed is downloaded. Then the installer opens.': 'Yalnızca değişenler indirilir. Ardından yükleyici açılır.',
+  'Spacing in the workout': 'Antrenmanda boşluk',
+  'Off: solid bars, less work for the phone.': 'Kapalı: düz çubuklar, telefona daha az yük.',
   'Without boxes, everything sits on the page itself.': 'Kutular olmadan her şey doğrudan sayfada durur.',
   'Boxes around exercises': 'Egzersizlerin çevresinde kutu',
   'Picture by the name': 'Adın yanında resim',

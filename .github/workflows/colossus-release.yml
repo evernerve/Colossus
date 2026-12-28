@@ -56,6 +56,7 @@ jobs:
         run: |
           mkdir out && cp frontend/android/app/build/outputs/apk/personal/debug/*.apk "out/$APK"
           scripts/android/check-personal.sh "out/$APK" "$BUILD"
+          node scripts/android/apk-recipe.mjs "out/$APK"
           cd out && sha256sum "$APK" > "$APK.sha256"
       # The app shows the "- " lines of the notes before it updates.
       - name: Publish
@@ -70,4 +71,4 @@ jobs:
 
           Exercise animations © Aliaksandr Makatserchyk, Gym visual, gymvisual.com: not covered by the AGPL and not free to reuse. See NOTICE.md.
           END
-          gh release create "$TAG" "out/$APK" "out/$APK.sha256" NOTICE.md LICENSE --target "$GITHUB_SHA" --latest --title "Colossus $BUILD" --notes-file notes.md
+          gh release create "$TAG" "out/$APK" "out/$APK.sha256" "out/$APK.recipe" NOTICE.md LICENSE --target "$GITHUB_SHA" --latest --title "Colossus $BUILD" --notes-file notes.md

@@ -2003,7 +2003,6 @@ export default {
   'Complete set {0} to edit this one.': 'Completa la sèrie {0} per editar aquesta.',
   'Delete set': 'Elimina la sèrie',
   'Exercise {0} of {1}': 'Exercici {0} de {1}',
-  'Focus': 'Enfocament',
   'Load': 'Càrrega',
   'Load ({0})': 'Càrrega ({0})',
   'Mark as warm-up': 'Marca com a escalfament',
@@ -2263,7 +2262,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'Aquí no s\'afegeix pes: es puja en repeticions i després en sèries.',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'A les vistes Targetes i Enfocament, Anterior i Següent salten per sobre dels exercicis ja completats.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'A les vistes Targetes i Colossus, Anterior i Següent salten per sobre dels exercicis ja completats.',
   'Skip completed exercises': 'Omet els exercicis completats',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Aquesta aplicació no pot confirmar amb una clau d\'accés. Genera el codi en un navegador amb la sessió iniciada en aquest perfil o afegeix-hi primer una contrasenya.',
@@ -5751,7 +5750,7 @@ export default {
   "Bands every set starts with": "Bandes amb què comença cada sèrie",
   "Metres": "Metres",
   "Next exercise when the rest ends": "Exercici següent en acabar el descans",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "A les vistes Targetes i Enfocament, l'exercici següent apareix automàticament un cop s'acaba el descans de l'última sèrie. No cal deixar el magnesi.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "A les vistes Targetes i Colossus, l'exercici següent apareix automàticament un cop s'acaba el descans de l'última sèrie. No cal deixar el magnesi.",
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "Es reprodueix un clip d'àudio en lloc de la frase. Fins a {0} clips aquí, de {1} segons cadascun. Els clips són només teus: se sincronitzen entre els teus dispositius i no es comparteixen mai.",
   "Add a line": "Afegeix una frase",
   "Clip": "Clip",
@@ -6271,6 +6270,10 @@ export default {
   'Roomy': 'Ampli',
   'Pictures in exercise lists': 'Imatges a les llistes d’exercicis',
   'Round pictures': 'Imatges rodones',
+  'Liquid glass': 'Vidre líquid',
+  'Only what changed is downloaded. Then the installer opens.': 'Només es baixa el que ha canviat. Després s’obre l’instal·lador.',
+  'Spacing in the workout': 'Espaiat a l’entrenament',
+  'Off: solid bars, less work for the phone.': 'Desactivat: barres sòlides, menys feina per al telèfon.',
   'Without boxes, everything sits on the page itself.': 'Sense caixes, tot queda sobre la mateixa pàgina.',
   'Boxes around exercises': 'Caixes al voltant dels exercicis',
   'Picture by the name': 'Imatge al costat del nom',

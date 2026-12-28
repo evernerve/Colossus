@@ -128,7 +128,7 @@ export default {
   "Metres": "Meter",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "Nästa övning när vilan är slut",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "I Kort och Fokus kommer nästa övning upp av sig själv när vilan efter sista setet har gått ut. Händerna stannar i kritan.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "I Kort och Colossus kommer nästa övning upp av sig själv när vilan efter sista setet har gått ut. Händerna stannar i kritan.",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "Ett klipp spelas i stället för repliken. Upp till {0} här, {1} sekunder vardera. Dina klipp är dina: de synkas till dina egna enheter och delas aldrig.",
   "Add a line": "Lägg till en replik",
@@ -2497,7 +2497,6 @@ export default {
   'Complete set {0} to edit this one.': 'Slutför set {0} för att redigera det här.',
   'Delete set': 'Ta bort set',
   'Exercise {0} of {1}': 'Övning {0} av {1}',
-  'Focus': 'Fokus',
   'Load': 'Vikt',
   'Load ({0})': 'Vikt ({0})',
   'Mark as warm-up': 'Markera som uppvärmning',
@@ -2775,7 +2774,7 @@ export default {
   'Nothing to add in weight here: it goes up in reps, then sets.': 'Ingen vikt att lägga på här: det ökar i reps, sedan i set.',
 
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'I Kort och Fokus hoppar Föreg. och Nästa över en klar övning.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'I Kort och Colossus hoppar Föreg. och Nästa över en klar övning.',
   'Skip completed exercises': 'Hoppa över klara övningar',
 
   // --- #551 device link from the phone ---
@@ -6289,6 +6288,10 @@ export default {
   'Roomy': 'Luftigt',
   'Pictures in exercise lists': 'Bilder i övningslistor',
   'Round pictures': 'Runda bilder',
+  'Liquid glass': 'Flytande glas',
+  'Only what changed is downloaded. Then the installer opens.': 'Bara det som ändrats laddas ner. Sedan öppnas installationen.',
+  'Spacing in the workout': 'Avstånd i passet',
+  'Off: solid bars, less work for the phone.': 'Av: solida fält, mindre arbete för telefonen.',
   'Without boxes, everything sits on the page itself.': 'Utan rutor ligger allt direkt på sidan.',
   'Boxes around exercises': 'Rutor runt övningar',
   'Picture by the name': 'Bild bredvid namnet',

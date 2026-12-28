@@ -9,7 +9,7 @@ import { t } from '../lib/i18n.js'
 // The chip row at the top of a running workout (#323, the "coloured dots" of #163): one numbered
 // chip per exercise, a superset as one chip, filled in as far as its work sets are ticked (the fill
 // rises and falls with them), so the state reads without the colour too. The current one wears the accent ring. A tap jumps
-// there; what "there" means is the view's call (onPick), since Cards, List and Focus each go to
+// there; what "there" means is the view's call (onPick), since Cards and List each go to
 // an exercise differently.
 //
 // The row has one fixed height whatever happens in it, so ticking a set or typing a weight never

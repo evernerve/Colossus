@@ -22,6 +22,15 @@ public class UpdateFileTest {
     }
 
     @Test
+    public void partsComeFromAReleaseOnly() {
+        assertTrue(UpdateFile.urlOk("https://github.com/evernerve/Colossus/releases/download/colossus-3.0.0-3/Colossus-3.apk"));
+        assertFalse(UpdateFile.urlOk(null));
+        assertFalse(UpdateFile.urlOk("http://github.com/evernerve/Colossus/releases/download/colossus-3.0.0-3/Colossus-3.apk"));
+        assertFalse(UpdateFile.urlOk("https://github.com.example.org/a/b/releases/download/c/d.apk"));
+        assertFalse(UpdateFile.urlOk("https://github.com/a/b/releases/download/c/../../d.apk"));
+    }
+
+    @Test
     public void aHashIsRequired() {
         assertTrue(UpdateFile.hashOk("0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789abcdef"));
         assertFalse(UpdateFile.hashOk(null));

@@ -4,6 +4,8 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  'Only what changed is downloaded. Then the installer opens.': 'Só o que mudou é baixado. Depois o instalador abre.',
+  'Off: solid bars, less work for the phone.': 'Desligado: barras opacas, menos trabalho para o celular.',
   // --- Tidy up imported exercises (components/TidyImports.jsx) ---
   "Tidy up imported exercises": "Organizar exercícios importados",
   "Each one is matched to a built-in exercise. Tap a row to change it. Nothing happens until you apply.": "Cada um está associado a um exercício incluído. Toque em uma linha para mudar. Nada acontece até você aplicar.",
@@ -173,7 +175,7 @@ export const PT_BR_OVERRIDES = {
   "Metres": "Metros",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "Próximo exercício ao fim do descanso",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "Em Cartões e Foco, o próximo exercício aparece sozinho quando acaba o descanso depois da última série. As mãos ficam no magnésio.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "Em Cartões e Colossus, o próximo exercício aparece sozinho quando acaba o descanso depois da última série. As mãos ficam no magnésio.",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "No lugar da frase, toca um clipe. Até {0} aqui, {1} segundos cada. Seus clipes são seus: sincronizam com seus próprios dispositivos e nunca são compartilhados.",
   "Add a line": "Adicionar uma frase",
@@ -2296,7 +2298,6 @@ export const PT_BR_OVERRIDES = {
   'Complete set {0} to edit this one.': 'Conclua a série {0} para editar esta.',
   'Delete set': 'Excluir série',
   'Exercise {0} of {1}': 'Exercício {0} de {1}',
-  'Focus': 'Foco',
   'Load': 'Carga',
   'Load ({0})': 'Carga ({0})',
   'Mark as warm-up': 'Marcar como aquecimento',
@@ -2489,7 +2490,7 @@ export const PT_BR_OVERRIDES = {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'Aqui não há peso para acrescentar: sobe em repetições e depois em séries.',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'Em Cartões e Foco, Anterior e Próximo pulam os exercícios concluídos.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'Em Cartões e Colossus, Anterior e Próximo pulam os exercícios concluídos.',
   'Skip completed exercises': 'Pular exercícios concluídos',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Este aplicativo não consegue confirmar com uma chave de acesso. Crie o código em um navegador conectado a este perfil, ou adicione uma senha lá primeiro.',

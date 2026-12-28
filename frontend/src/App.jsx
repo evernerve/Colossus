@@ -1,4 +1,4 @@
-import { lookAttrs } from './lib/look.ts'
+import { lookAttrs, lookOf, showWkSpace } from './lib/look.ts'
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DEMO } from './lib/demo.js'
 import { useDailyWebdav } from './lib/use-daily-webdav.js'
@@ -239,6 +239,7 @@ function Shell() {
   useEffect(() => {
     const el = document.documentElement
     for (const [k, v] of Object.entries(lookAttrs(S))) if (v == null) el.removeAttribute(k); else el.setAttribute(k, v)
+    showWkSpace(el, lookOf(S).wkSpace)
   }, [S.look]) // eslint-disable-line react-hooks/exhaustive-deps
   // Settings → Icons: openGym's own or the emoji (components/Glyph.jsx, index.css .glyph).
   useEffect(() => { document.documentElement.dataset.icons = S.icons === 'emoji' ? 'emoji' : 'opengym' }, [S.icons])

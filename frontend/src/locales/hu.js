@@ -128,7 +128,7 @@ export default {
   "Metres": "Méter",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "Következő gyakorlat a pihenő végén",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "Kártyák és Fókusz nézetben a következő gyakorlat magától előjön, amint lejár az utolsó sorozat utáni pihenő. A kéz maradhat a magnéziában.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "Kártyák és Colossus nézetben a következő gyakorlat magától előjön, amint lejár az utolsó sorozat utáni pihenő. A kéz maradhat a magnéziában.",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "Egy klip a mondat helyett szól. Itt legfeljebb {0} lehet, egyenként {1} mp. A klipjeid a tieid maradnak: csak a saját eszközeidre szinkronizálódnak, és sosem osztjuk meg őket.",
   "Add a line": "Mondat hozzáadása",
@@ -2479,7 +2479,6 @@ export default {
   'Complete set {0} to edit this one.': 'Fejezd be a(z) {0}. sorozatot ennek szerkesztéséhez.',
   'Delete set': 'Sorozat törlése',
   'Exercise {0} of {1}': '{0}. gyakorlat, összesen {1}',
-  'Focus': 'Fókusz',
   'Load': 'Terhelés',
   'Load ({0})': 'Terhelés ({0})',
   'Mark as warm-up': 'Megjelölés bemelegítő sorozatként',
@@ -2745,7 +2744,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'Itt nincs mit súlyban hozzáadni: előbb az ismétlések nőnek, aztán a sorozatok.',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'Kártyák és Fókusz nézetben az Előző és a Következő átugorja a kész gyakorlatot.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'Kártyák és Colossus nézetben az Előző és a Következő átugorja a kész gyakorlatot.',
   'Skip completed exercises': 'Kész gyakorlatok átugrása',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Ez az app nem tud jelszókulccsal megerősíteni. Készítsd el a kódot egy böngészőben, ahol ebbe a profilba vagy bejelentkezve, vagy előbb adj meg ott egy jelszót.',
@@ -6245,6 +6244,10 @@ export default {
   'Roomy': 'Tágas',
   'Pictures in exercise lists': 'Képek a gyakorlatlistákban',
   'Round pictures': 'Kerek képek',
+  'Liquid glass': 'Folyékony üveg',
+  'Only what changed is downloaded. Then the installer opens.': 'Csak a változás töltődik le. Utána megnyílik a telepítő.',
+  'Spacing in the workout': 'Térköz az edzésben',
+  'Off: solid bars, less work for the phone.': 'Kikapcsolva: tömör sávok, kevesebb munka a telefonnak.',
   'Without boxes, everything sits on the page itself.': 'Keretek nélkül minden közvetlenül az oldalon van.',
   'Boxes around exercises': 'Keret a gyakorlatok körül',
   'Picture by the name': 'Kép a név mellett',

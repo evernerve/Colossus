@@ -127,7 +127,7 @@ export default {
   "Metres": "公尺",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "休息結束後自動下一個動作",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "在卡片和專注版面中，最後一組後的休息一結束，下一個動作就會自己出現。手不用離開止滑粉。",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "在卡片和Colossus版面中，最後一組後的休息一結束，下一個動作就會自己出現。手不用離開止滑粉。",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "片段會取代這句話播放。這裡最多 {0} 段，每段 {1} 秒。你的片段只屬於你：只同步到你自己的裝置，絕不分享。",
   "Add a line": "新增一句",
@@ -2469,7 +2469,6 @@ export default {
   'Complete set {0} to edit this one.': '請先完成第 {0} 組，再編輯這一組。',
   'Delete set': '刪除組數',
   'Exercise {0} of {1}': '第 {0} 個動作，共 {1} 個',
-  'Focus': '專注',
   'Load': '負重',
   'Load ({0})': '負重（{0}）',
   'Mark as warm-up': '標記為熱身組',
@@ -2735,7 +2734,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': '這裡不用加重量：先加次數，再加組數。',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': '在卡片和專注版面中，上一個/下一個會跳過已完成的動作。',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': '在卡片和Colossus版面中，上一個/下一個會跳過已完成的動作。',
   'Skip completed exercises': '跳過已完成的動作',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': '此 App 無法以通行密鑰確認。請在已登入此個人檔案的瀏覽器中產生代碼，或先在那裡設定密碼。',
@@ -6235,6 +6234,10 @@ export default {
   'Roomy': '寬鬆',
   'Pictures in exercise lists': '動作清單中的圖片',
   'Round pictures': '圓形圖片',
+  'Liquid glass': '液態玻璃',
+  'Only what changed is downloaded. Then the installer opens.': '只下載有變更的部分，然後開啟安裝程式。',
+  'Spacing in the workout': '訓練中的間距',
+  'Off: solid bars, less work for the phone.': '關閉：實色列，手機負擔較小。',
   'Without boxes, everything sits on the page itself.': '沒有外框時，所有內容直接顯示在頁面上。',
   'Boxes around exercises': '動作外框',
   'Picture by the name': '名稱旁的圖片',

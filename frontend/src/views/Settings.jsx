@@ -66,6 +66,7 @@ import { syncMedia, fetchToStore } from '../lib/media-sync.js'
 import { getMediaStatus, subscribeMediaStatus, pendingRefCount, localOnlyRefCount } from '../lib/media-owed.js'
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { setRestAccent } from '../lib/rest-alert.js'
+import { lookOf, setLook } from '../lib/look.ts'
 import { CUSTOM, accentKey, adjustedIn, applyAccent, cleanHex, inkOn, isGrey } from '../lib/accent.js'
 import { SKINS, skinOf } from '../lib/skins.ts'
 import { layoutSheet } from '../components/PageLayout.jsx'
@@ -351,7 +352,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         title: t('Update to {0}?', version),
         message: <>
           {(updateInfo.notes || []).map((n, i) => <div key={i} style={{ textAlign: 'start', marginBottom: 6 }}>• {n}</div>)}
-          {t('The latest version will be downloaded and the installer will open.')}
+          {updateInfo.recipeUrl ? t('Only what changed is downloaded. Then the installer opens.') : t('The latest version will be downloaded and the installer will open.')}
         </>,
         confirmText: t('Download & Install'),
         onConfirm: async () => {
@@ -370,7 +371,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             if (!/^[0-9a-f]{64}$/i.test(expectedHash || '')) throw new Error(t('Checksum not available, so not installing'))
             await downloadAndInstall(updateInfo.apkUrl, expectedHash, (received, total) => {
               if (setProgress) setProgress(received, total)
-            }, updateInfo.apkApiUrl)
+            }, updateInfo.apkApiUrl, updateInfo.recipeUrl)
             if (closeProgress) closeProgress()
           } catch (e) {
             if (closeProgress) closeProgress()
@@ -509,8 +510,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   }
   const on = id => isOn(S, id)
   const mode = scheduleModeOf(S)
-  const layout = ['list', 'compact', 'focus', 'colossus'].includes(S.workoutView) ? S.workoutView : 'cards'
-  const layoutLabel = { colossus: 'Colossus', cards: t('Cards'), list: t('List'), compact: t('Compact'), focus: t('Focus') }[layout] || t('Cards')
+  const layout = ['list', 'compact', 'colossus'].includes(S.workoutView) ? S.workoutView : 'cards'
+  const layoutLabel = { colossus: 'Colossus', cards: t('Cards'), list: t('List'), compact: t('Compact') }[layout] || t('Cards')
   const activeProfile = (S.equipProfiles || []).find(p => p.id === S.activeEquipId)
   const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System') }[S.theme || 'dark'] || t('Dark')
   // The value a root row shows, so most questions are answered without opening the page.
@@ -692,10 +693,10 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         {/* The set you are on in huge numbers (Colossus), one exercise at a time (cards with
             Prev/Next), the whole session stacked as a
             scrollable list, or that list stripped to just names and set rows (compact). Legacy or
-            unknown values read as cards. The workout's ⋯ menu can override it for one session. */}
+            unknown values read as cards. Choosing one in the workout's ⋯ menu changes it here, too. */}
         <Row icon="layout" iconTint="var(--blue)" title={t('Layout')}>
           <Segmented className="seg-inline"
-            options={[{ value: 'colossus', label: 'Colossus' }, { value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }, { value: 'focus', label: t('Focus') }]}
+            options={[{ value: 'colossus', label: 'Colossus' }, { value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]}
             value={layout} onChange={v => update(s => { s.workoutView = v })} />
         </Row>
         {/* The saved side of the Layout menu's "Collapse completed exercises" (#241): on here, every
@@ -709,7 +710,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         {/* Its counterpart for Cards and Focus (#523): Prev, Next and the swipe jump over an
             exercise whose every set is done. */}
         <Row icon="skipForward" iconTint="var(--teal)" title={t('Skip completed exercises')}
-          subtitle={t('In Cards and Focus, Prev and Next hop over a finished exercise.')}>
+          subtitle={t('In Cards and Colossus, Prev and Next hop over a finished exercise.')}>
           <Switch aria-label={t('Skip completed exercises')} checked={S.skipCompleted === true}
             onChange={v => update(s => { if (v) s.skipCompleted = true; else delete s.skipCompleted })} />
         </Row>
@@ -717,7 +718,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             after its last set runs out, the next exercise comes up without a tap. On unless
             switched off (#1149): lifters expect the app to move on by itself. */}
         <Row icon="chevronRight" iconTint="var(--teal)" title={t('Next exercise when the rest ends')}
-          subtitle={t('In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.')}>
+          subtitle={t('In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.')}>
           <Switch aria-label={t('Next exercise when the rest ends')} checked={S.autoNextExercise !== false}
             onChange={v => update(s => { if (v) delete s.autoNextExercise; else s.autoNextExercise = false })} />
         </Row>
@@ -1133,6 +1134,10 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <span className="lrow-v">{accentLabel(S)}</span>
           <AccentSwatches S={S} update={update} />
         </div>
+        {/* The see-through bars (redesign.css); plain ones are also easier on an older phone. */}
+        <Row icon="phoneScreen" iconTint="var(--teal)" title={t('Liquid glass')} subtitle={t('Off: solid bars, less work for the phone.')}>
+          <Switch checked={lookOf(S).glass} onChange={v => update(s => setLook(s, 'glass', v))} />
+        </Row>
         {/* The little pictures in the app (the streak flame, medals, freezes, the advent calendar):
             openGym's own icons by default, which follow the accent and the theme, or the phone's
             emoji for those who like them (components/Glyph.jsx). Synced like the theme. */}
@@ -1626,7 +1631,7 @@ const DownloadProgress = forwardRef(function DownloadProgress(_, ref) {
     if (total > 0) {
       const p = Math.min(100, Math.round((received / total) * 100))
       setPct(p)
-      setText(t('{0} %', p))
+      setText(t('{0} %', p) + ' · ' + t('{0} MB', `${(received / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)}`))
     } else {
       setText(t('{0} MB', (received / 1_000_000).toFixed(1)))
     }

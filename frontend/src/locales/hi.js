@@ -128,7 +128,7 @@ export default {
   "Metres": "मीटर",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "आराम ख़त्म होते ही अगला व्यायाम",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "कार्ड और फ़ोकस में आख़िरी सेट के बाद का आराम ख़त्म होते ही अगला व्यायाम अपने आप आ जाता है। हाथ चॉक पर ही रहें।",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "कार्ड और Colossus में आख़िरी सेट के बाद का आराम ख़त्म होते ही अगला व्यायाम अपने आप आ जाता है। हाथ चॉक पर ही रहें।",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "लाइन की जगह क्लिप चलती है। यहाँ {0} तक, हर एक {1} सेकंड की। आपकी क्लिप्स आपकी ही रहती हैं: सिर्फ़ आपके अपने डिवाइस पर सिंक होती हैं और कभी शेयर नहीं होतीं।",
   "Add a line": "लाइन जोड़ें",
@@ -2476,7 +2476,6 @@ export default {
   'Complete set {0} to edit this one.': 'इसे संपादित करने के लिए सेट {0} पूरा करें।',
   'Delete set': 'सेट हटाएँ',
   'Exercise {0} of {1}': '{1} में से व्यायाम {0}',
-  'Focus': 'फ़ोकस',
   'Load': 'भार',
   'Load ({0})': 'भार ({0})',
   'Mark as warm-up': 'वार्म-अप के रूप में चिह्नित करें',
@@ -2742,7 +2741,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'यहाँ वज़न जोड़ने की ज़रूरत नहीं: पहले रेप्स बढ़ेंगे, फिर सेट।',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'कार्ड और फ़ोकस में पिछला और अगला पूरे हो चुके व्यायाम को छोड़ देते हैं।',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'कार्ड और Colossus में पिछला और अगला पूरे हो चुके व्यायाम को छोड़ देते हैं।',
   'Skip completed exercises': 'पूरे हुए व्यायाम छोड़ें',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'यह ऐप पासकी से पुष्टि नहीं कर सकता। इस प्रोफ़ाइल में साइन इन किए ब्राउज़र में कोड बनाएँ, या पहले वहाँ एक पासवर्ड जोड़ें।',
@@ -6242,6 +6241,10 @@ export default {
   'Roomy': 'ज़्यादा',
   'Pictures in exercise lists': 'एक्सरसाइज़ सूचियों में तस्वीरें',
   'Round pictures': 'गोल तस्वीरें',
+  'Liquid glass': 'लिक्विड ग्लास',
+  'Only what changed is downloaded. Then the installer opens.': 'सिर्फ़ बदला हुआ हिस्सा डाउनलोड होता है। फिर इंस्टॉलर खुलता है।',
+  'Spacing in the workout': 'वर्कआउट में दूरी',
+  'Off: solid bars, less work for the phone.': 'बंद: ठोस बार, फ़ोन पर कम भार।',
   'Without boxes, everything sits on the page itself.': 'बॉक्स के बिना सब कुछ सीधे पेज पर रहता है।',
   'Boxes around exercises': 'एक्सरसाइज़ के चारों ओर बॉक्स',
   'Picture by the name': 'नाम के पास तस्वीर',

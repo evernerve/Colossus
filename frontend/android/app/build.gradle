@@ -59,6 +59,9 @@ android {
             // can live on one device. Colossus on the phone is this build type, so it has the app's
             // plain name, and ".test" has to stay: under another id Android installs a second, empty app.
             applicationIdSuffix ".test"
+            // Colossus itself is not for a debugger: Android then runs it as it runs any app from a
+            // store, and packs the files properly (about 5 MB less). The other flavours stay as they are.
+            debuggable !gradle.startParameter.taskNames.any { it.contains('Personal') }
         }
     }
     // Library files the app never reads at runtime. DebugProbesKt.bin is the coroutines debug

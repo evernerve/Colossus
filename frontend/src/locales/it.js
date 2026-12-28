@@ -130,7 +130,7 @@ export default {
   "Metres": "Metri",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "Esercizio successivo a fine recupero",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "In Schede e Focus, l’esercizio successivo arriva da solo quando finisce il recupero dopo l’ultima serie. Le mani restano nella magnesite.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "In Schede e Colossus, l’esercizio successivo arriva da solo quando finisce il recupero dopo l’ultima serie. Le mani restano nella magnesite.",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "Al posto della frase parte un clip. Fino a {0} qui, {1} secondi ciascuno. I tuoi clip restano tuoi: si sincronizzano solo sui tuoi dispositivi e non vengono mai condivisi.",
   "Add a line": "Aggiungi una frase",
@@ -2480,7 +2480,6 @@ export default {
   'Complete set {0} to edit this one.': 'Completa la serie {0} per modificare questa.',
   'Delete set': 'Elimina serie',
   'Exercise {0} of {1}': 'Esercizio {0} di {1}',
-  'Focus': 'Focus',
   'Load': 'Carico',
   'Load ({0})': 'Carico ({0})',
   'Mark as warm-up': 'Segna come riscaldamento',
@@ -2746,7 +2745,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'Qui non c’è peso da aggiungere: si sale con le ripetizioni, poi con le serie.',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'In Schede e Focus, Indietro e Avanti saltano gli esercizi finiti.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'In Schede e Colossus, Indietro e Avanti saltano gli esercizi finiti.',
   'Skip completed exercises': 'Salta gli esercizi completati',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Questa app non può confermare con una passkey. Crea il codice in un browser con questo profilo, oppure aggiungi prima lì una password.',
@@ -6252,6 +6251,10 @@ export default {
   'Roomy': 'Ampia',
   'Pictures in exercise lists': 'Immagini negli elenchi di esercizi',
   'Round pictures': 'Immagini rotonde',
+  'Liquid glass': 'Vetro liquido',
+  'Only what changed is downloaded. Then the installer opens.': 'Viene scaricato solo ciò che è cambiato. Poi si apre il programma di installazione.',
+  'Spacing in the workout': 'Spaziatura nell’allenamento',
+  'Off: solid bars, less work for the phone.': 'Disattivato: barre piene, meno lavoro per il telefono.',
   'Without boxes, everything sits on the page itself.': 'Senza riquadri, tutto poggia direttamente sulla pagina.',
   'Boxes around exercises': 'Riquadri attorno agli esercizi',
   'Picture by the name': 'Immagine accanto al nome',

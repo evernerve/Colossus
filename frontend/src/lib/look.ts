@@ -12,16 +12,21 @@ export const LOOK_DEFAULT = Object.freeze({
   roundPics: false,
   listPics: true,     // the pictures in the exercise lists
   pic: 'small',       // the still by an exercise's name: off | small | large (Cards and List can also play it whole, S.gifSize)
+  wkSpace: 100,       // the space between the sets and parts of a workout, in percent (WK_SPACE)
   nameColor: true,
   last: true,         // last time's numbers: a column, or a line over the sets beside − and +
   plates: true,
   rest: true,         // the line with the rest between two sets
   bar: true,          // the progress bar in the workout's header
   greenSets: true,
+  glass: true,        // the bars and floating buttons see-through, or solid
   histStats: true,
   histEx: true,
 })
-export type Look = { -readonly [K in keyof typeof LOOK_DEFAULT]: (typeof LOOK_DEFAULT)[K] extends boolean ? boolean : string }
+export type Look = { -readonly [K in keyof typeof LOOK_DEFAULT]: (typeof LOOK_DEFAULT)[K] extends boolean ? boolean : (typeof LOOK_DEFAULT)[K] extends number ? number : string }
+
+/** How far the workout's spacing goes: 0 leaves a row as tall as a finger needs, and no taller. */
+export const WK_SPACE = Object.freeze({ min: 0, max: 250, step: 10 })
 
 const CHOICES: Record<string, string[]> = {
   corners: ['square', 'soft', 'round'], space: ['tight', 'normal', 'roomy'], pic: ['off', 'small', 'large'],
@@ -34,13 +39,14 @@ export function lookOf(S: any): Look {
   if (S?.gifSize === 'off') out.pic = 'off'
   for (const k of Object.keys(LOOK_DEFAULT)) {
     const v = saved[k]
-    if (CHOICES[k] ? CHOICES[k].includes(v) : typeof v === 'boolean') out[k] = v
+    if (k === 'wkSpace') { if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.min(WK_SPACE.max, Math.max(WK_SPACE.min, v)) }
+    else if (CHOICES[k] ? CHOICES[k].includes(v) : typeof v === 'boolean') out[k] = v
   }
   return out
 }
 
 /** Changes one option on a draft state. */
-export const setLook = (S: any, k: keyof typeof LOOK_DEFAULT, v: boolean | string) => { S.look = { ...(S.look || {}), [k]: v } }
+export const setLook = (S: any, k: keyof typeof LOOK_DEFAULT, v: boolean | string | number) => { S.look = { ...(S.look || {}), [k]: v } }
 
 /** The attributes for <html>; null takes one off, so the defaults leave the page as it always was. */
 export function lookAttrs(S: any): Record<string, string | null> {
@@ -53,9 +59,14 @@ export function lookAttrs(S: any): Record<string, string | null> {
     'data-lines': l.lines ? null : 'off',
     'data-corners': l.corners === 'soft' ? null : l.corners,
     'data-space': l.space === 'normal' ? null : l.space,
+    'data-wk-space': l.wkSpace === 100 ? null : 'own',
     'data-pics': l.roundPics ? 'round' : null,
     'data-list-pics': l.listPics ? null : 'off',
     'data-names': l.nameColor ? null : 'plain',
     'data-green-sets': l.greenSets ? null : 'off',
+    'data-glass': l.glass ? null : 'off',
   }
 }
+
+/** Puts the workout's spacing on <html>, for redesign.css to count with. */
+export const showWkSpace = (el: HTMLElement, percent: number): void => el.style.setProperty('--wk-sp', String(percent / 100))

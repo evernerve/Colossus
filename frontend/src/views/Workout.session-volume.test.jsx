@@ -44,7 +44,7 @@ function mount(entries, patch = {}) {
 const shown = () => container.querySelector('.whdr [data-session-volume]')?.textContent ?? null
 
 describe('session volume in the workout header', () => {
-  for (const view of ['cards', 'list', 'focus']) {
+  for (const view of ['cards', 'list']) {
     it(`shows the work done so far in ${view}`, () => {
       mount([entry(BENCH, [warm(40, 5, true), work(60, 5, true), work(60, 5, false)])], { workoutView: view })
       expect(shown()).toBe('300 kg')

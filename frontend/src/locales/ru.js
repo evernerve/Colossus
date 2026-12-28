@@ -128,7 +128,7 @@ export default {
   "Metres": "Метры",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "Следующее упражнение после отдыха",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "В Карточках и Фокусе следующее упражнение появляется само, когда закончится отдых после последнего подхода. Руки остаются в магнезии.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "В Карточках и Colossus следующее упражнение появляется само, когда закончится отдых после последнего подхода. Руки остаются в магнезии.",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "Клип звучит вместо фразы. Здесь можно до {0}, каждый до {1} с. Ваши клипы остаются вашими: они синхронизируются только с вашими устройствами и никому не передаются.",
   "Add a line": "Добавить фразу",
@@ -2480,7 +2480,6 @@ export default {
   'Complete set {0} to edit this one.': 'Завершите подход {0}, чтобы редактировать этот.',
   'Delete set': 'Удалить подход',
   'Exercise {0} of {1}': 'Упражнение {0} из {1}',
-  'Focus': 'Фокус',
   'Load': 'Вес',
   'Load ({0})': 'Вес ({0})',
   'Mark as warm-up': 'Отметить как разминку',
@@ -2746,7 +2745,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'Здесь нечего добавлять в весе: растут повторения, потом подходы.',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'В Карточках и Фокусе «Назад» и «Далее» перескакивают готовые упражнения.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'В Карточках и Colossus «Назад» и «Далее» перескакивают готовые упражнения.',
   'Skip completed exercises': 'Пропускать выполненные упражнения',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Это приложение не может подтвердить ключом доступа. Создайте код в браузере, где вы вошли в этот профиль, или сначала задайте там пароль.',
@@ -6246,6 +6245,10 @@ export default {
   'Roomy': 'Свободно',
   'Pictures in exercise lists': 'Картинки в списках упражнений',
   'Round pictures': 'Круглые картинки',
+  'Liquid glass': 'Жидкое стекло',
+  'Only what changed is downloaded. Then the installer opens.': 'Скачивается только то, что изменилось. Затем откроется установщик.',
+  'Spacing in the workout': 'Отступы в тренировке',
+  'Off: solid bars, less work for the phone.': 'Выключено: сплошные панели, меньше нагрузки на телефон.',
   'Without boxes, everything sits on the page itself.': 'Без рамок всё лежит прямо на странице.',
   'Boxes around exercises': 'Рамки вокруг упражнений',
   'Picture by the name': 'Картинка рядом с названием',

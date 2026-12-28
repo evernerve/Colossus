@@ -128,7 +128,7 @@ export default {
   "Metres": "미터",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "휴식이 끝나면 다음 운동으로",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "카드와 포커스에서 마지막 세트 후 휴식이 끝나면 다음 운동이 알아서 떠요. 손은 초크에 그대로 두세요.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "카드와 Colossus에서 마지막 세트 후 휴식이 끝나면 다음 운동이 알아서 떠요. 손은 초크에 그대로 두세요.",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "대사 대신 클립이 재생돼요. 여기엔 최대 {0}개, 각 {1}초까지. 클립은 내 것 그대로예요: 내 기기끼리만 동기화되고 절대 공유되지 않아요.",
   "Add a line": "대사 추가",
@@ -2476,7 +2476,6 @@ export default {
   'Complete set {0} to edit this one.': '이 세트를 편집하려면 {0}번 세트를 완료하세요.',
   'Delete set': '세트 삭제',
   'Exercise {0} of {1}': '운동 {0}/{1}',
-  'Focus': '집중',
   'Load': '중량',
   'Load ({0})': '중량 ({0})',
   'Mark as warm-up': '워밍업으로 표시',
@@ -2742,7 +2741,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': '여기엔 더할 무게가 없어요. 반복 수를 늘리고, 그다음 세트를 늘려요.',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': '카드와 포커스에서 이전/다음이 끝난 운동을 건너뛰어요.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': '카드와 Colossus에서 이전/다음이 끝난 운동을 건너뛰어요.',
   'Skip completed exercises': '끝난 운동 건너뛰기',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': '이 앱에서는 패스키로 확인할 수 없어요. 이 프로필로 로그인한 브라우저에서 코드를 만들거나, 먼저 그곳에서 비밀번호를 추가하세요.',
@@ -6242,6 +6241,10 @@ export default {
   'Roomy': '넓게',
   'Pictures in exercise lists': '운동 목록의 사진',
   'Round pictures': '둥근 사진',
+  'Liquid glass': '리퀴드 글래스',
+  'Only what changed is downloaded. Then the installer opens.': '바뀐 부분만 다운로드한 뒤 설치 프로그램이 열립니다.',
+  'Spacing in the workout': '운동 화면 간격',
+  'Off: solid bars, less work for the phone.': '끄면 막대가 불투명해지고 휴대폰 부담이 줄어듭니다.',
   'Without boxes, everything sits on the page itself.': '테두리가 없으면 모든 항목이 페이지 위에 바로 놓입니다.',
   'Boxes around exercises': '운동 테두리',
   'Picture by the name': '이름 옆 사진',

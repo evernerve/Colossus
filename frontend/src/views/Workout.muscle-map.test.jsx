@@ -55,7 +55,7 @@ afterEach(() => {
 })
 
 describe('Workout muscle map (#670)', () => {
-  for (const view of ['cards', 'list', 'compact', 'focus']) {
+  for (const view of ['cards', 'list', 'compact']) {
     it(`is in the header in ${view}`, () => {
       setActive([entry(BENCH, [row(), row()])], { workoutView: view })
       render()

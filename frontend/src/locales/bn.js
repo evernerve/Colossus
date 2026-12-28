@@ -128,7 +128,7 @@ export default {
   "Metres": "মিটার",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "বিশ্রাম শেষ হলে পরের ব্যায়াম",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "কার্ড ও ফোকাসে শেষ সেটের পরের বিশ্রাম ফুরোলে পরের ব্যায়াম নিজে থেকেই চলে আসে। হাত চকেই থাকুক।",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "কার্ড ও Colossus-এ শেষ সেটের পরের বিশ্রাম ফুরোলে পরের ব্যায়াম নিজে থেকেই চলে আসে। হাত চকেই থাকুক।",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "লাইনের বদলে ক্লিপ বাজে। এখানে {0}টি পর্যন্ত, প্রতিটি {1} সেকেন্ড। আপনার ক্লিপ আপনারই থাকে: শুধু আপনার নিজের ডিভাইসে সিঙ্ক হয়, কখনো শেয়ার হয় না।",
   "Add a line": "লাইন যোগ করুন",
@@ -2500,7 +2500,6 @@ export default {
   'Complete set {0} to edit this one.': 'এটি বদলাতে আগে সেট {0} সম্পন্ন করুন।',
   'Delete set': 'সেট মুছুন',
   'Exercise {0} of {1}': 'ব্যায়াম {0} / {1}',
-  'Focus': 'ফোকাস',
   'Load': 'ওজন',
   'Load ({0})': 'ওজন ({0})',
   'Mark as warm-up': 'ওয়ার্ম-আপ হিসেবে চিহ্নিত করুন',
@@ -2821,7 +2820,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'এখানে ওজন যোগ করার কিছু নেই: আগে রেপ বাড়বে, তারপর সেট।',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'কার্ড ও ফোকাসে আগের/পরের বোতাম শেষ হওয়া ব্যায়াম টপকে যায়।',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'কার্ড ও Colossus-এ আগের/পরের বোতাম শেষ হওয়া ব্যায়াম টপকে যায়।',
   'Skip completed exercises': 'শেষ হওয়া ব্যায়াম বাদ দিন',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'এই অ্যাপ পাসকি দিয়ে নিশ্চিত করতে পারে না। এই প্রোফাইলে সাইন ইন করা ব্রাউজারে কোডটি তৈরি করুন, অথবা আগে সেখানে একটি পাসওয়ার্ড যোগ করুন।',
@@ -6321,6 +6320,10 @@ export default {
   'Roomy': 'বেশি',
   'Pictures in exercise lists': 'ব্যায়ামের তালিকায় ছবি',
   'Round pictures': 'গোল ছবি',
+  'Liquid glass': 'লিকুইড গ্লাস',
+  'Only what changed is downloaded. Then the installer opens.': 'শুধু যা বদলেছে তা-ই ডাউনলোড হয়। তারপর ইনস্টলার খোলে।',
+  'Spacing in the workout': 'ওয়ার্কআউটে ফাঁক',
+  'Off: solid bars, less work for the phone.': 'বন্ধ থাকলে: নিরেট বার, ফোনের ওপর কম চাপ।',
   'Without boxes, everything sits on the page itself.': 'বক্স ছাড়া সবকিছু সরাসরি পাতার ওপর থাকে।',
   'Boxes around exercises': 'ব্যায়ামের চারপাশে বক্স',
   'Picture by the name': 'নামের পাশে ছবি',

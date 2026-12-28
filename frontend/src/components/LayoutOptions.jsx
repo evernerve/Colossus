@@ -1,12 +1,33 @@
+import { useEffect, useState } from 'react'
 // The layout options (lib/look.ts): a page of Settings, and a sheet over a workout, where every change
 // shows behind it at once.
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { lookOf, setLook } from '../lib/look.ts'
+import { lookOf, setLook, showWkSpace, WK_SPACE } from '../lib/look.ts'
 import { workoutControls } from '../lib/workout-controls.js'
 import { AppPreview, HistoryPreview, WorkoutPreview } from './LayoutPreview.jsx'
+import Icon from './Icon.jsx'
 import { Button, Row, Section, Segmented, Switch } from './ui.jsx'
+
+// The page follows the finger; the choice is saved when it lifts, not at every step of the drag.
+function WorkoutSpacing({ value, onSave }) {
+  const [now, setNow] = useState(value)
+  useEffect(() => setNow(value), [value])
+  const show = v => {
+    setNow(v)
+    document.documentElement.setAttribute('data-wk-space', 'own')
+    showWkSpace(document.documentElement, v)
+  }
+  const save = () => { if (now !== value) onSave(now) }
+  return <div className="lrow look-space">
+    <span className="lrow-i" style={{ '--tint': 'var(--indigo)' }}><Icon name="list" /></span>
+    <span className="lrow-m"><span className="lrow-t">{t('Spacing in the workout')}</span></span>
+    <span className="lrow-v">{now} %</span>
+    <input type="range" {...WK_SPACE} value={now} data-swipe-ignore aria-label={t('Spacing in the workout')} aria-valuetext={now + ' %'}
+      onChange={e => show(+e.target.value)} onPointerUp={save} onPointerCancel={save} onKeyUp={save} onBlur={save} />
+  </div>
+}
 
 export default function LayoutOptions({ workoutFirst = false }) {
   const S = useStore(s => s.S)
@@ -45,6 +66,7 @@ export default function LayoutOptions({ workoutFirst = false }) {
         options={[{ value: 'colossus', label: 'Colossus' }, { value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]} />
     </div>
     <WorkoutPreview look={look} dense={dense} pic={pic} plain={dense || !workoutControls(S).steppers} /><Section>
+    <WorkoutSpacing value={look.wkSpace} onSave={set('wkSpace')} />
     {sw('wkBoxes', 'layout', 'blue', t('Boxes around exercises'))}
     <Row icon="image" iconTint="var(--teal)" title={t('Picture by the name')}>
       <Segmented className="seg-inline" value={!dense && pic === 'off' && S.gifSize === 'mini' ? 'small' : pic} onChange={setPic}

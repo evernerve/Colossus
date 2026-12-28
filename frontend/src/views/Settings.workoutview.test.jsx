@@ -67,12 +67,12 @@ const mount = (page = 'workout') => act(() => root.render(<Settings page={page} 
 const segButton = label => [...host.querySelectorAll('.seg button')].find(b => b.textContent === label)
 
 describe('Settings — workout view', () => {
-  it('offers Cards / List / Compact / Focus and writes workoutView to the store', () => {
+  it('offers Cards / List / Compact / Colossus and writes workoutView to the store', () => {
     mount()
-    expect(['Cards', 'List', 'Compact', 'Focus'].every(label => segButton(label))).toBe(true)
+    expect(['Cards', 'List', 'Compact', 'Colossus'].every(label => segButton(label))).toBe(true)
     expect(segButton('Cards').getAttribute('aria-pressed')).toBe('true')
 
-    for (const [label, value] of [['List', 'list'], ['Compact', 'compact'], ['Focus', 'focus'], ['Cards', 'cards']]) {
+    for (const [label, value] of [['List', 'list'], ['Compact', 'compact'], ['Colossus', 'colossus'], ['Cards', 'cards']]) {
       act(() => { segButton(label).click() })
       expect(mocks.S.workoutView).toBe(value)
       mount()
@@ -84,11 +84,11 @@ describe('Settings — workout view', () => {
     mocks.S.workoutView = 'grid'
     mount()
     expect(segButton('Cards').getAttribute('aria-pressed')).toBe('true')
-    expect(segButton('Focus').getAttribute('aria-pressed')).toBe('false')
+    expect(segButton('Colossus').getAttribute('aria-pressed')).toBe('false')
   })
 
   it('labels Focus and legacy layouts on the Settings root Workout row', () => {
-    for (const [value, label] of [['focus', 'Focus'], ['cards', 'Cards'], ['list', 'List'], ['compact', 'Compact'], ['grid', 'Cards']]) {
+    for (const [value, label] of [['colossus', 'Colossus'], ['cards', 'Cards'], ['list', 'List'], ['compact', 'Compact'], ['grid', 'Cards']]) {
       mocks.S.workoutView = value
       mount(null)
       const val = host.querySelector('[data-tour="settings-workout"] .lrow-v')?.textContent

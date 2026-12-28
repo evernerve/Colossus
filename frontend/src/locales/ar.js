@@ -128,7 +128,7 @@ export default {
   "Metres": "أمتار",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "التمرين التالي عند انتهاء الراحة",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "في البطاقات والتركيز، يظهر التمرين التالي من تلقاء نفسه عندما تنتهي الراحة بعد آخر مجموعة. يداك تبقيان على المغنيسيوم.",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "في البطاقات و Colossus، يظهر التمرين التالي من تلقاء نفسه عندما تنتهي الراحة بعد آخر مجموعة. يداك تبقيان على المغنيسيوم.",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "يُشغَّل المقطع بدل الجملة. حتى {0} مقاطع هنا، {1} ثانية لكل منها. مقاطعك تبقى لك: تتزامن مع أجهزتك فقط ولا تُشارَك أبدًا.",
   "Add a line": "أضف جملة",
@@ -2531,7 +2531,6 @@ export default {
   'Complete set {0} to edit this one.': 'أكمل المجموعة {0} لتعديل هذه.',
   'Delete set': 'حذف المجموعة',
   'Exercise {0} of {1}': 'التمرين {0} من {1}',
-  'Focus': 'تركيز',
   'Load': 'الحمل',
   'Load ({0})': 'الحمل ({0})',
   'Mark as warm-up': 'وضع علامة كمجموعة إحماء',
@@ -2797,7 +2796,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'لا وزن يُضاف هنا: يزيد التمرين بالتكرارات ثم بالمجموعات.',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'في البطاقات والتركيز، يتخطى «السابق» و«التالي» التمرين المنتهي.',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'في البطاقات و Colossus، يتخطى «السابق» و«التالي» التمرين المنتهي.',
   'Skip completed exercises': 'تخطّي التمارين المكتملة',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'لا يستطيع هذا التطبيق التأكيد بمفتاح مرور. أنشئ الرمز في متصفح مسجّل الدخول إلى هذا الملف الشخصي، أو أضف كلمة مرور هناك أولًا.',
@@ -6297,6 +6296,10 @@ export default {
   'Roomy': 'واسع',
   'Pictures in exercise lists': 'صور في قوائم التمارين',
   'Round pictures': 'صور دائرية',
+  'Liquid glass': 'الزجاج السائل',
+  'Only what changed is downloaded. Then the installer opens.': 'يُنزَّل ما تغيّر فقط، ثم يُفتح المثبّت.',
+  'Spacing in the workout': 'المسافات في التمرين',
+  'Off: solid bars, less work for the phone.': 'عند الإيقاف: أشرطة معتمة وعبء أقل على الهاتف.',
   'Without boxes, everything sits on the page itself.': 'بدون إطارات، يظهر كل شيء على الصفحة نفسها.',
   'Boxes around exercises': 'إطارات حول التمارين',
   'Picture by the name': 'الصورة بجانب الاسم',

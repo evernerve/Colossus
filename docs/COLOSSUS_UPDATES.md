@@ -4,6 +4,17 @@ Settings → About & updates → **Check for updates** asks GitHub for this repo
 shows what changed, downloads the APK, checks it against its SHA-256 and opens Android's installer.
 The first time, Android asks to allow Colossus to install apps. The workouts stay.
 
+## Only what changed is downloaded
+
+Nearly all of the APK is exercise animations, the same in every release. From Colossus 3 on, a release
+also carries `Colossus-N.apk.recipe` (`scripts/android/apk-recipe.mjs`, about 0.6 MB): where the data of
+each file sits in the APK, and all the bytes in between. The app copies what it has from its own
+installed APK, fetches the rest from the release's APK by range (`ApkPatch.java`), and checks the result
+against the same SHA-256. It works from any version, also from a build that was never released. From
+release 1 to release 2 it would have been 14 MB instead of 227. If anything goes wrong, the whole APK
+comes down as before. The updater in releases 1 and 2 does not know recipes yet: their next update is a
+whole download.
+
 No GitHub token: the repository is public, so its releases are too.
 
 ## What it means for the network

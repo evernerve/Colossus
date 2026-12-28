@@ -128,7 +128,7 @@ export default {
   "Metres": "เมตร",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "ไปท่าถัดไปเมื่อพักครบ",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "ในโหมดการ์ดและโฟกัส ท่าถัดไปจะขึ้นมาเองเมื่อเวลาพักหลังเซ็ตสุดท้ายหมด มือไม่ต้องละจากชอล์ก",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "ในโหมดการ์ดและColossus ท่าถัดไปจะขึ้นมาเองเมื่อเวลาพักหลังเซ็ตสุดท้ายหมด มือไม่ต้องละจากชอล์ก",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "คลิปจะเล่นแทนประโยคนี้ ที่นี่ได้สูงสุด {0} คลิป คลิปละ {1} วินาที คลิปของคุณเป็นของคุณ: ซิงก์เฉพาะอุปกรณ์ของคุณเอง และไม่มีวันถูกแชร์",
   "Add a line": "เพิ่มประโยค",
@@ -2487,7 +2487,6 @@ export default {
   'Complete set {0} to edit this one.': 'ทำเซ็ต {0} ให้เสร็จก่อนแก้ไขเซ็ตนี้',
   'Delete set': 'ลบเซ็ต',
   'Exercise {0} of {1}': 'ท่าที่ {0} จาก {1}',
-  'Focus': 'โฟกัส',
   'Load': 'น้ำหนัก',
   'Load ({0})': 'น้ำหนัก ({0})',
   'Mark as warm-up': 'ทำเครื่องหมายเป็นเซ็ตวอร์มอัป',
@@ -2753,7 +2752,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': 'ท่านี้ไม่ต้องเพิ่มน้ำหนัก: เพิ่มจำนวนครั้งก่อน แล้วค่อยเพิ่มเซ็ต',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'ในโหมดการ์ดและโฟกัส ปุ่มก่อนหน้า/ถัดไปจะข้ามท่าที่ทำเสร็จแล้ว',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': 'ในโหมดการ์ดและColossus ปุ่มก่อนหน้า/ถัดไปจะข้ามท่าที่ทำเสร็จแล้ว',
   'Skip completed exercises': 'ข้ามท่าที่ทำเสร็จแล้ว',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'แอปนี้ยืนยันด้วยพาสคีย์ไม่ได้ สร้างรหัสในเบราว์เซอร์ที่ลงชื่อเข้าใช้โปรไฟล์นี้ หรือเพิ่มรหัสผ่านที่นั่นก่อน',
@@ -6253,6 +6252,10 @@ export default {
   'Roomy': 'โปร่ง',
   'Pictures in exercise lists': 'รูปในรายการท่า',
   'Round pictures': 'รูปทรงกลม',
+  'Liquid glass': 'กระจกเหลว',
+  'Only what changed is downloaded. Then the installer opens.': 'ดาวน์โหลดเฉพาะส่วนที่เปลี่ยน แล้วตัวติดตั้งจะเปิดขึ้น',
+  'Spacing in the workout': 'ระยะห่างในการฝึก',
+  'Off: solid bars, less work for the phone.': 'ปิด: แถบทึบ โทรศัพท์ทำงานน้อยลง',
   'Without boxes, everything sits on the page itself.': 'เมื่อไม่มีกรอบ ทุกอย่างจะอยู่บนหน้าโดยตรง',
   'Boxes around exercises': 'กรอบรอบท่า',
   'Picture by the name': 'รูปข้างชื่อ',

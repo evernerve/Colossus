@@ -93,11 +93,12 @@ async function fetchLatest() {
   const latestVersion = String(latest.tag_name || '').replace(/^v/, '')
   if (!latestVersion) return { hasUpdate: false, latestVersion: __APP_VERSION__, apkUrl: null, hashUrl: null }
   const hasUpdate = compareSemver(latestVersion, __APP_VERSION__) > 0
-  const { apk, hash, sums } = pickApk(latest.assets || [])
+  const { apk, hash, sums, recipe } = pickApk(latest.assets || [])
   const own = personal ? colossusUpdate(latest.tag_name) || { hasUpdate: false, latestVersion: __APP_VERSION__ } : { hasUpdate, latestVersion }
   return { ...own, notes: releaseNotes(latest.body), apkUrl: apk?.browser_download_url || null, hashUrl: hash?.browser_download_url || null,
     apkApiUrl: apk?.url || null, hashApiUrl: hash?.url || null,
-    apkName: apk?.name || null, sumsUrl: sums?.browser_download_url || null, sumsApiUrl: sums?.url || null }
+    apkName: apk?.name || null, sumsUrl: sums?.browser_download_url || null, sumsApiUrl: sums?.url || null,
+    ...(recipe && { recipeUrl: recipe.browser_download_url }) }
 }
 // The API's link to an asset (assets[].url) answers with the file itself when asked for
 // octet-stream. It is the fallback for when github.com's download link fails: on 2026-11-09 the
@@ -130,7 +131,9 @@ export function pickApk(assets, variant = APK_VARIANT) {
   // The combined coreutils checksum file, read only when the release ships no per-APK .sha256
   // (v1.4.5 didn't, and every older app answered "checksum not available").
   const sums = apk && !hash ? assets.find(a => /^sha256sums$/i.test(a.name)) || null : null
-  return { apk, hash, sums }
+  // What lets the phone build that APK out of the one it has, downloading only what changed (Colossus).
+  const recipe = apk ? assets.find(a => a.name === `${apk.name}.recipe`) || null : null
+  return { apk, hash, sums, ...(recipe && { recipe }) }
 }
 
 /**
@@ -223,6 +226,20 @@ const installPlugin = async () => {
   return { Install: registerPlugin('Install') }
 }
 
+// The new APK, built on the phone out of the installed one. False when that did not work out.
+async function patched(Install, Filesystem, Directory, url, recipeUrl, onProgress) {
+  const recipe = UPDATE_FILE + '.recipe'
+  let listener = null
+  try {
+    logRequest(recipeUrl, { via: 'native' })
+    await Filesystem.downloadFile({ url: recipeUrl, path: recipe, directory: Directory.Cache })
+    if (onProgress) listener = await Install.addListener('patchProgress', p => onProgress(p.bytes, p.contentLength))
+    logRequest(url, { via: 'native' })
+    await Install.patchApk({ fileName: UPDATE_FILE, recipe, url })
+    return true
+  } catch { return false } finally { await listener?.remove?.() }
+}
+
 /**
  * Downloads the APK from `url` into the cache directory, natively and straight to disk, and
  * hands it to the Install plugin, which checks it against `expectedHash` before the installer
@@ -237,8 +254,10 @@ const installPlugin = async () => {
  * @param {function|null} onProgress - Called with (received, total) bytes during download, or null
  * @param {string|null} apiUrl - The API's link to the same APK, used once when the
  *   download from `url` fails or the file it gave is refused (an error page saved as the APK)
+ * @param {string|null} recipeUrl - The recipe the release carries next to its APK, if any: the
+ *   phone then puts the APK together itself and downloads only what changed (ApkPatch.java)
  */
-export async function downloadAndInstall(url, expectedHash, onProgress = null, apiUrl = null) {
+export async function downloadAndInstall(url, expectedHash, onProgress = null, apiUrl = null, recipeUrl = null) {
   if (!MOBILE) {
     window.open(RELEASES_PAGE, '_blank', 'noopener')
     return
@@ -253,6 +272,11 @@ export async function downloadAndInstall(url, expectedHash, onProgress = null, a
     return
   } catch { /* nothing usable in the cache yet: download it */ }
   const { Filesystem, Directory } = await import('@capacitor/filesystem')
+  if (recipeUrl && await patched(Install, Filesystem, Directory, url, recipeUrl, onProgress)) {
+    await whenInForeground()
+    // Anything wrong with it, and the whole APK comes down instead.
+    try { await Install.installApk({ fileName: UPDATE_FILE, sha256 }); return } catch { /* below */ }
+  }
   const download = async (from, headers) => {
     const listener = onProgress
       ? await Filesystem.addListener('progress', p => onProgress(p.bytes, p.contentLength))

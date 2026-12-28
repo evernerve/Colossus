@@ -154,7 +154,7 @@ const profileOf = S => ({
   body: isOn(S, 'body'),
   plannedDays: scheduleModeOf(S) !== 'rotation' && Object.values(S.week || {}).some(v => [].concat(v || []).some(id => S.routines.some(r => r.id === id))),
   rest: (S.restSec ?? 90) > 0,
-  swipe: !!workoutControls(S).swipeSets && (S.workoutView || 'cards') !== 'focus',
+  swipe: !!workoutControls(S).swipeSets,
   balance: S.workouts.length > 0 || S.routines.some(r => r.ex?.length),
   workouts: S.workouts.length > 0,
 })

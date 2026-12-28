@@ -43,7 +43,7 @@ describe('the routine note in a workout (#1742)', () => {
   })
 
   it('is there in the one-at-a-time view too', () => {
-    mount({ routines: [push], entries: [entry('0025', 'push')], view: 'focus' })
+    mount({ routines: [push], entries: [entry('0025', 'push')], view: 'colossus' })
     expect(cards()).toHaveLength(1)
   })
 

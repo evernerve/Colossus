@@ -238,15 +238,28 @@ body:has(.restwater.on) .whdr.one.stick{background:none}
 .wk-one .setrow:not(.done):not(.at) .stp .num{color:var(--label-2)}
 .wk-one .setrow{border-radius:16px;min-height:46px}
 
+/* Settings → Layout options → Spacing in the workout (lib/look.ts): --wk-sp is 1 as designed. A row
+   never gets lower than its fields, so a finger still hits them. */
+:root[data-wk-space] :is(.setrow,.setrow-side){padding-block:calc(6px*var(--wk-sp))}
+:root[data-wk-space] .setrest{margin-block:calc(4px*var(--wk-sp))}
+:root[data-wk-space] .workout-list .wl-unit{padding-block:calc(16px*var(--wk-sp)) calc(10px*var(--wk-sp))}
+:root[data-wk-space] :is(.hero-l,.hero-g,.hero-ns){margin-top:calc(8px*var(--wk-sp))}
+:root[data-wk-space] .wk-one .card.wk-sets{margin-top:calc(18px*var(--wk-sp))!important}
+.look-space{flex-wrap:wrap;row-gap:4px;padding-bottom:10px}
+.look-space input{flex:1 0 100%;height:36px;margin:0;accent-color:var(--acc)}
+
 /* what a set is, in the place of its number (every layout) */
 :is(.setrow,.setrow-side)>.n{background:none!important;font-size:1.0625rem;font-weight:620;color:var(--label-2)}
 :is(.setrow,.setrow-side):not(.done)>.n,.setrow.done>.n,.setrow-side.done>.n{box-shadow:none;border:0}
 .n.is-w,.n.is-d,.n.is-f,.hero-s button.n:is(.is-w,.is-d,.is-f){font-weight:780}
-:is(.setrow,.setrow-side)>.n:is(.is-w,.is-d,.is-f){font-size:1.4375rem;font-weight:780;letter-spacing:-.03em;opacity:1}
-:is(.setrow,.setrow-side,.hero-s) .n.is-w{color:var(--set-w)!important}
-:is(.setrow,.setrow-side,.hero-s) .n.is-d,.dense .subrow .dmark{color:var(--set-d)!important}
-:is(.setrow,.setrow-side,.hero-s) .n.is-f{color:var(--set-f)!important}
-.dense .subrow .dmark{background:none;font-size:1.0625rem;font-weight:780}
+:is(.setrow,.setrow-side)>.n:is(.is-w,.is-d,.is-f){font-size:.8125rem;font-weight:780;letter-spacing:0;opacity:1;color:var(--on-pri)!important}
+:is(.setrow,.setrow-side)>.n.is-w{background:var(--set-w)!important}
+:is(.setrow,.setrow-side)>.n.is-d,.dense .subrow .dmark{background:var(--set-d)!important}
+:is(.setrow,.setrow-side)>.n.is-f{background:var(--set-f)!important}
+.hero-s .n.is-w{color:var(--set-w)!important}
+.hero-s .n.is-d{color:var(--set-d)!important}
+.hero-s .n.is-f{color:var(--set-f)!important}
+.dense .subrow .dmark{color:var(--on-pri);font-size:.75rem;font-weight:780}
 .setrow.at>.n:not(.is-w,.is-d,.is-f){color:var(--acc-ink)}
 /* a record is gold, everything else done is green */
 .setrow.rec,.setrow-side.rec{background:var(--fill)!important;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 22%,transparent))!important}
@@ -450,6 +463,13 @@ body.resting #totop{bottom:calc(var(--sab) + var(--tabs-gap) + var(--tabs-h) + 9
   :root #tabbar,:root .resume-bar,:root .glass,:root .whdr.one :is(.iconbtn,.whdr-mid,.whdr-finish),
   :root[data-theme="light"] :is(#tabbar,.resume-bar,.glass),:root[data-theme="light"][data-skin] #tabbar,:root[data-theme="light"] .whdr.one :is(.iconbtn,.whdr-mid,.whdr-finish){background:var(--surface-2);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+
+/* The same by choice: Settings → Look & Home → Liquid glass (lib/look.ts). */
+:root[data-glass="off"] :is(#tabbar,.resume-bar,.glass),:root[data-glass="off"] .whdr.one :is(.iconbtn,.whdr-mid,.whdr-finish),
+:root[data-glass="off"][data-theme="light"] :is(#tabbar,.resume-bar,.glass),:root[data-glass="off"][data-theme="light"][data-skin] #tabbar{background:var(--surface-2);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-glass="off"] :is(#timer,#toast,.conn-bar,.whdr.stick,.stats-index,.tr-bulk,.gl-sticky,.mback){-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-glass="off"] :is(#toast,.tr-bulk){background:var(--surface-2)}
+:root[data-glass="off"] :is(.conn-bar,.gl-sticky){background:var(--bg)}
 
 /* Safari before 16.2 mixes no colours (color-mix-fallback.test.js). */
 @supports not (color: color-mix(in srgb, red 50%, blue)){.chip.on .dim{color:var(--on-pri)}.fin-page .fin-stars{filter:none}}

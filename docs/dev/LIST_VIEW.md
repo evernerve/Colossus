@@ -1,7 +1,7 @@
-# Workout view — cards / list / compact / focus
+# Workout view: colossus / cards / list / compact
 
 The active workout screen (`frontend/src/views/Workout.jsx`) has four layouts, chosen by
-`S.workoutView` (`'cards' | 'list' | 'compact' | 'focus'`, default `'cards'`). All four use the
+`S.workoutView` (`'colossus' | 'cards' | 'list' | 'compact'`). All four use the
 same active session and completion pipeline.
 
 | Value | What you see |
@@ -9,12 +9,7 @@ same active session and completion pipeline.
 | `cards` | One unit at a time, `Prev` / `Next` + swipe. The original flow. |
 | `list` | Every unit stacked and scrollable. Each non-current unit has a **Set current** chip in its header; completion still auto-advances the current marker, starts rest and can open the top-weight sheet. Blocks render with the `compact` `ExerciseBlock` prop (smaller). |
 | `compact` | The set table, and what a new profile starts with. Every exercise stacked and rendered `dense`: name, ⋯ menu, set rows, rest, Add set. A **Last time** column (`lib/last-set.ts`) shows the same set last time; a tap takes its numbers over. The − and + are on a number pad (`components/NumberPad.jsx`) that replaces the phone's keyboard for set fields. The rest runs as a bar under the set it follows (`components/SetRestBar.jsx`); the docked bar steps aside while that one is on screen. Completed sets are green. The plan and Set current are in the ⋯ menu, and the header leaves out the volume. |
-| `focus` | One set at a time with large load/reps controls, nullable RPE, Complete/Skip actions, and a set pager. Supersets show one member at a time in round order. Existing Prev/Next and horizontal swipe still move between exercise units. |
-
-Focus keeps its visible-set pointer in component state only. It starts at the first incomplete
-set, falls back to the final set when the exercise is complete, and is not persisted. Completing
-a set still routes through `ActiveWorkout.toggle`, so sound, haptics, rest, timed work,
-high-water protection, and superset progression remain shared with every other layout.
+| `colossus` | One set at a time in huge numbers, with the bar drawn as loaded and the sets below as a table (`components/WorkoutHero.jsx`). The default here. It took the place of the old Focus layout: a saved `focus` moves over when the copy is loaded (`toHeroPage` in `store/useStore.js`). |
 
 Everything `compact` hides is still on the ⋯ menu (note, details, history, bar weight,
 progression settings) or is display-only.
@@ -31,21 +26,20 @@ steppers show inline. The lean default keeps them in each exercise's ⋯ menu; t
 ## Where it is set
 
 - **Saved default:** Settings → During a workout → **Workout view** (a 4-way `Segmented`).
-- **Per session:** the workout header's **⋮** button opens a `menuSheet` with the four
-  layouts; picking one writes `s.active.workoutView`.
+- **In a workout:** the header's **⋮** button opens a `menuSheet` with the four layouts; picking
+  one writes `s.active.workoutView` and `S.workoutView`, so the next workout starts with it. A past
+  workout being logged or corrected keeps its choice to itself.
 
 `beginWorkout` / `beginBackfill` (`frontend/src/sheets.jsx`) snapshot `S.workoutView` onto
 `s.active.workoutView` when the session is created, and the render prefers
-`A.workoutView || S.workoutView`. So the ⋮ menu re-lays-out the running session only, and
-changing the saved default never disturbs a workout already in progress.
+`A.workoutView || S.workoutView`. So
+changing the saved default in Settings never disturbs a workout already in progress.
 
 ## Tests
 
 Component-level, no new `lib/` helper:
 
-- `frontend/src/views/FocusView.jsx` and `frontend/src/views/FocusView.css` — Focus layout.
-- `frontend/src/views/Workout.test.jsx` — `workout list view`, `workout compact view`,
-  `workout focus view`, and `workout view header menu` describe blocks.
-- `frontend/src/views/Settings.workoutview.test.jsx` — the 4-way Segmented and Focus cases.
-- `frontend/src/sheets.workoutview.test.jsx` — `beginWorkout` / backfill snapshot behaviour and
-  Focus cases.
+- `frontend/src/views/Workout.test.jsx` — `workout list view`, `workout compact view`
+  and `workout view header menu` describe blocks.
+- `frontend/src/views/Settings.workoutview.test.jsx` — the 4-way Segmented.
+- `frontend/src/sheets.workoutview.test.jsx` — `beginWorkout` / backfill snapshot behaviour.

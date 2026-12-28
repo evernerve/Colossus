@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({
   installApk: null, downloadFile: null, deleteFile: null,
 }))
 vi.mock('./mobile.js', () => ({ MOBILE: true }))
-vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({ installApk: a => m.installApk(a) }) }))
+vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({ installApk: a => m.installApk(a), patchApk: a => m.patchApk(a), addListener: async (ev, fn) => { m.patchProgress = fn; return { remove: async () => {} } } }) }))
 vi.mock('@capacitor/filesystem', () => ({
   Directory: { Cache: 'CACHE' },
   Encoding: { UTF8: 'utf8' },
@@ -82,6 +82,29 @@ describe('downloadAndInstall (Android)', () => {
     await expect(downloadAndInstall('https://x/a.apk', null)).rejects.toThrow(/checksum/)
     expect(m.installApk).not.toHaveBeenCalled()
     expect(m.downloadFile).not.toHaveBeenCalled()
+  })
+})
+
+describe('an update that downloads only what changed (Colossus)', () => {
+  const APK = 'https://x/Colossus-3.apk', RECIPE = APK + '.recipe'
+  it('fetches the recipe, has the phone build the APK, and downloads nothing else', async () => {
+    m.patchApk = vi.fn(async () => { m.calls.push('patch'); m.patchProgress({ bytes: 5, contentLength: 10 }); m.cached = true })
+    m.downloadFile = vi.fn(async () => { m.calls.push('download') })
+    const seen = []
+    await downloadAndInstall(APK, HASH, (a, b) => seen.push([a, b]), null, RECIPE)
+    expect(m.calls).toEqual(['install', 'download', 'patch', 'install'])
+    expect(m.downloadFile).toHaveBeenCalledTimes(1)
+    expect(m.downloadFile).toHaveBeenCalledWith({ url: RECIPE, path: 'opengym-update.apk.recipe', directory: 'CACHE' })
+    expect(m.patchApk).toHaveBeenCalledWith({ fileName: 'opengym-update.apk', recipe: 'opengym-update.apk.recipe', url: APK })
+    expect(seen).toEqual([[5, 10]])
+  })
+
+  it.each(['patch', 'check'])('downloads the whole APK when the %s fails', async what => {
+    m.patchApk = vi.fn(async () => { if (what === 'patch') throw new Error('too much is new') })
+    m.downloadFile = vi.fn(async a => { if (a.url === APK) m.cached = true })
+    await downloadAndInstall(APK, HASH, null, null, RECIPE)
+    expect(m.downloadFile.mock.calls.map(c => c[0].url)).toEqual([RECIPE, APK])
+    expect(m.installApk).toHaveBeenLastCalledWith({ fileName: 'opengym-update.apk', sha256: HASH })
   })
 })
 

@@ -282,6 +282,7 @@ export const SEARCH = [
   { page: 'layout', title: 'Corners', icon: 'expand', tint: 'var(--purple)', kw: 'corners rounded radius', opts: ['Square', 'Soft', 'Round'] },
   { page: 'layout', title: 'Spacing', icon: 'list', tint: 'var(--indigo)', kw: 'spacing density padding', opts: ['Tight', 'Normal', 'Roomy'] },
   { page: 'layout', title: 'Pictures in exercise lists', icon: 'image', tint: 'var(--teal)', kw: 'pictures images thumbnails' },
+  { page: 'layout', title: 'Spacing in the workout', icon: 'list', tint: 'var(--indigo)', kw: 'spacing space gap distance rows sets tight roomy custom density padding workout' },
   { page: 'layout', title: 'Round pictures', icon: 'image', tint: 'var(--teal)', kw: 'pictures round circle' },
   { page: 'layout', title: 'Boxes around exercises', icon: 'layout', tint: 'var(--blue)', kw: 'workout boxes borders list cards' },
   { page: 'layout', title: 'Picture by the name', icon: 'image', tint: 'var(--teal)', kw: 'picture image icon exercise compact', opts: ['Off', 'Small', 'Large', 'Full'] },
@@ -326,6 +327,7 @@ export const SEARCH = [
   // (only while the calendar is open), so December's extra rows are found like the rest.
   { page: 'themes', title: 'Shake for a snow globe', icon: 'snowflake', tint: 'var(--blue)', kw: 'christmas shake snow globe snowglobe snowfall motion sensor wobble phone seasonal december', when: () => available('christmas') && hasMotion() },
   { page: 'themes', title: 'Advent calendar', icon: 'tree', tint: 'var(--green)', kw: 'advent calendar doors open tree christmas countdown december present surprise', when: () => adventOpenable() },
+  { page: 'look', title: 'Liquid glass', icon: 'phoneScreen', tint: 'var(--teal)', kw: 'glass liquid transparent transparency blur see-through solid bars battery slow performance' },
   { page: 'look', title: 'Motion', icon: 'sparkles', tint: 'var(--teal)', kw: 'reduce motion animation animations accessibility calm still vestibular', opts: ['Like the phone', 'Less'] },
   { page: 'look', title: 'Text size', icon: 'note', tint: 'var(--blue)', kw: 'text size font fonts letters type typeface bigger larger smaller tiny huge big small scale dynamic accessibility zoom read reading eyes glasses', opts: ['Smallest', 'Small', 'Default', 'Large', 'Larger', 'Largest'], tkw: () => t('font text size bigger smaller letters') },
   { page: 'look', title: 'Show connection status', icon: 'cloud', tint: 'var(--blue)', kw: 'sync offline banner bar connection', when: c => !c.demo },

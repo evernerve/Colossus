@@ -402,6 +402,8 @@ function toOnePage(s) {
 // The redesigned workout page is the default: a copy saved before it moves over once, whatever layout
 // it had. The table (Compact) and the others are one tap away in ⋯ → Layout, and choosing one sticks.
 function toHeroPage(s) {
+  // Colossus took the place of the Focus layout, for a workout that is still running as well.
+  for (const o of [s, s.active]) if (o?.workoutView === 'focus') o.workoutView = 'colossus'
   if (s.heroPage) return s
   s.heroPage = true
   s.workoutView = 'colossus'

@@ -128,7 +128,7 @@ export default {
   "Metres": "米",
   // --- next exercise when the rest ends (#1017) ---
   "Next exercise when the rest ends": "休息结束后自动下一个动作",
-  "In Cards and Focus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "在卡片和专注布局中，最后一组后的休息一结束，下一个动作就会自己出现。手不用离开镁粉。",
+  "In Cards and Colossus, the next exercise comes up by itself once the rest after the last set runs out. Hands stay on the chalk.": "在卡片和Colossus布局中，最后一组后的休息一结束，下一个动作就会自己出现。手不用离开镁粉。",
   // --- voice for spoken cues (voice-146) ---
   "A clip plays instead of the line. Up to {0} here, {1} seconds each. Your clips stay yours: they sync to your own devices and are never shared.": "片段会代替这句话播放。这里最多 {0} 段，每段 {1} 秒。你的片段只属于你：只同步到你自己的设备，绝不分享。",
   "Add a line": "添加一句",
@@ -2476,7 +2476,6 @@ export default {
   'Complete set {0} to edit this one.': '先完成第 {0} 组才能编辑本组。',
   'Delete set': '删除组',
   'Exercise {0} of {1}': '动作 {0}/{1}',
-  'Focus': '专注',
   'Load': '负重',
   'Load ({0})': '负重（{0}）',
   'Mark as warm-up': '标记为热身组',
@@ -2742,7 +2741,7 @@ export default {
   // --- #583 bodyweight step ---
   'Nothing to add in weight here: it goes up in reps, then sets.': '这里不用加重量：先加次数，再加组数。',
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': '在卡片和专注布局中，上一个/下一个会跳过已完成的动作。',
+  'In Cards and Colossus, Prev and Next hop over a finished exercise.': '在卡片和Colossus布局中，上一个/下一个会跳过已完成的动作。',
   'Skip completed exercises': '跳过已完成的动作',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': '此应用无法用通行密钥确认。请在已登录此档案的浏览器中生成代码，或先在那里设置密码。',
@@ -6242,6 +6241,10 @@ export default {
   'Roomy': '宽松',
   'Pictures in exercise lists': '动作列表中的图片',
   'Round pictures': '圆形图片',
+  'Liquid glass': '液态玻璃',
+  'Only what changed is downloaded. Then the installer opens.': '只下载有变化的部分，然后打开安装程序。',
+  'Spacing in the workout': '训练中的间距',
+  'Off: solid bars, less work for the phone.': '关闭：实色栏，手机负担更小。',
   'Without boxes, everything sits on the page itself.': '没有边框时，所有内容直接显示在页面上。',
   'Boxes around exercises': '动作边框',
   'Picture by the name': '名称旁的图片',

@@ -20,4 +20,15 @@ describe('the layout options', () => {
     expect(lookOf({ gifSize: 'off' }).pic).toBe('off')
     expect(lookOf({ gifSize: 'off', look: { pic: 'large' } }).pic).toBe('large')
   })
+  it('keep the spacing of a workout within what still works for a finger', () => {
+    expect(lookOf({ look: { wkSpace: 140 } }).wkSpace).toBe(140)
+    expect(lookOf({ look: { wkSpace: 9999 } }).wkSpace).toBe(250)
+    expect(lookOf({ look: { wkSpace: 'wide' } }).wkSpace).toBe(100)
+    expect(lookAttrs({})['data-wk-space']).toBe(null)
+    expect(lookAttrs({ look: { wkSpace: 0 } })['data-wk-space']).toBe('own')
+  })
+  it('turn the glass off', () => {
+    expect(lookAttrs({})['data-glass']).toBe(null)
+    expect(lookAttrs({ look: { glass: false } })['data-glass']).toBe('off')
+  })
 })
