@@ -17,11 +17,13 @@ import Icon from './Icon.jsx'
 /** How long it takes to float away (index.css .numpad.out). */
 const PAD_OUT_MS = 200
 const FIELD = '.workout-list.dense .stp .num'
+const HERO = '.hero .stp .num'
 const isField = el => !!el?.matches?.(FIELD)
 
 /** The field Next goes to: the one after `el`, leaving out the rows that are already done. */
 export function nextField(el, root = document) {
-  const all = [...root.querySelectorAll(FIELD)]
+  // The big numbers of the Colossus page are one set: its reps are the last stop.
+  const all = [...root.querySelectorAll(el.matches?.(HERO) ? HERO : FIELD)]
   return all.slice(all.indexOf(el) + 1).find(x => !x.closest('.setrow.done, .subrow.done')) || null
 }
 

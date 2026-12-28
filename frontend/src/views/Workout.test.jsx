@@ -2629,7 +2629,7 @@ describe('workout view header menu', () => {
     expect(mocks.renameWorkoutSheet).toHaveBeenCalled()
 
     const layout = await openLayout(menu)
-    expect(menuItemsOf(layout).map(it => it.label)).toEqual(['Cards', 'List', 'Compact', 'Focus', 'Collapse completed exercises', 'Layout options'])
+    expect(menuItemsOf(layout).map(it => it.label)).toEqual(['Colossus', 'Cards', 'List', 'Compact', 'Focus', 'Collapse completed exercises', 'Layout options'])
     expect(item(layout, 'List').on).toBe(true)
     expect(item(layout, 'Cards').on).toBe(false)
   })
@@ -2641,7 +2641,7 @@ describe('workout view header menu', () => {
     expect(item(menu, 'Layout').sub).toBe('Focus')
 
     const layout = await openLayout(menu)
-    expect(menuItemsOf(layout).map(it => it.label)).toEqual(['Cards', 'List', 'Compact', 'Focus', 'Layout options'])
+    expect(menuItemsOf(layout).map(it => it.label)).toEqual(['Colossus', 'Cards', 'List', 'Compact', 'Focus', 'Layout options'])
     expect(item(layout, 'Focus').on).toBe(true)
     expect(item(layout, 'Cards').on).toBe(false)
   })
@@ -3040,7 +3040,7 @@ describe('workout controls: the more menu and the set menu', () => {
   it('Compact: letters for the kind of set, drops on a row of their own, a superset without a box around it', async () => {
     const sets = [{ w: 20, r: 5, done: false, phase: 'warmup' }, { w: 50, r: 5, done: false, failure: true }, { w: 50, r: 5, done: false, type: 'dropset', drops: [{ w: 40, r: 5 }] }]
     await mount([exercise('0025', [], { sg: 'a', sets }), exercise('0047', [false], { sg: 'a' })], 0, { active: { workoutView: 'compact' } })
-    expect([...container.querySelectorAll('.ss-ex[data-exidx="0"] .setrow .n')].map(b => b.textContent.charAt(0))).toEqual(['W', 'F', '2'])
+    expect([...container.querySelectorAll('.ss-ex[data-exidx="0"] .setrow .n')].map(b => b.textContent.charAt(0))).toEqual(['W', 'F', 'D'])
     expect(container.querySelector('.setph, .setsep')).toBeNull()
     expect(container.querySelector('.subrow .dmark').textContent).toBe('D')
     expect(container.querySelector('.ss-hd').textContent).toBe('Superset')
@@ -3359,7 +3359,7 @@ describe('workout controls: the more menu and the set menu', () => {
     expect(mocks.S.active.entries[0].sets[0].failure).toBeUndefined()
     await rerender()
     const n = container.querySelector('button[aria-label="Set 2, Taken to failure"]')
-    expect(n.querySelector('.failmark').textContent).toBe('F')
+    expect(n.textContent).toBe('F')
     await openSet('Set 2, Taken to failure')
     expect(item('Failure').on).toBe(true)
     await act(async () => { item('Failure').onClick() })
@@ -4230,5 +4230,36 @@ describe('Start workout: other routines by folder', () => {
     expect(first.querySelectorAll('.fav-star').length).toBe(2)
     const all = [...container.querySelectorAll('.list .tt')].map(x => x.textContent)
     expect(all.slice(0, 3)).toEqual(['Pull', 'Legs', 'Push'])
+  })
+})
+
+describe('the Colossus layout: one set at a time, in huge numbers', () => {
+  const view = { active: { workoutView: 'colossus' } }
+  const sets = [
+    { w: 20, r: 5, done: false, phase: 'warmup' }, { w: 50, r: 5, done: false },
+    { w: 50, r: 5, done: false, type: 'dropset', drops: [{ w: 40, r: 5 }] }, { w: 50, r: 5, done: false, failure: true },
+  ]
+
+  it('shows the set you are on over the table of all of them, and the button logs it', async () => {
+    await mount([exercise('0025', [], { sets })], 0, view)
+    expect([...container.querySelectorAll('.setrow .n')].map(b => b.textContent.charAt(0))).toEqual(['W', '1', 'D', 'F'])
+    expect([...container.querySelectorAll('.hero-n input')].map(i => i.value)).toEqual(['20', '5'])
+    const go = container.querySelector('[data-setdone]')
+    await act(async () => { go.dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    expect(mocks.S.active.entries[0].sets.map(s => !!s.done)).toEqual([true, false, false, false])
+    await rerender()
+    expect([...container.querySelectorAll('.hero-n input')].map(i => i.value)).toEqual(['50', '5'])
+  })
+
+  it('leaves the other layouts without the big numbers', async () => {
+    await mount([exercise('0025', [], { sets })], 0, { active: { workoutView: 'compact' } })
+    expect(container.querySelector('.hero-n')).toBeNull()
+    expect(container.querySelector('#wk-dock')).toBeNull()
+  })
+
+  it('edits a saved workout in the table, not one set at a time', async () => {
+    await mount([exercise('0025', [], { sets })], 0, { active: { workoutView: 'colossus', editingWorkoutId: 'w1' } })
+    expect(container.querySelector('.hero-n')).toBeNull()
+    expect(container.querySelectorAll('.setrow').length).toBe(4)
   })
 })

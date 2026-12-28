@@ -2034,6 +2034,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'Fotka pokroku nebo video na kontrolu techniky, uložené u tohoto tréninku.',
   'Photo or video {0} of {1}': 'Fotka nebo video {0} z {1}',
   'Remove this photo or video?': 'Odebrat fotku nebo video?',
+  'Empty workout': 'Prázdný trénink',
+  'Start with a bare bar': 'Začni s prázdnou osou',
   'Close': 'Zavřít',
   'Previous': 'Předchozí',
   '{0} photo or video': '{0} fotka nebo video',

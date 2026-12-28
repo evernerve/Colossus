@@ -2067,6 +2067,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'Ett framstegsfoto eller en teknikvideo, sparad med passet.',
   'Photo or video {0} of {1}': 'Foto eller video {0} av {1}',
   'Remove this photo or video?': 'Ta bort det här fotot eller videon?',
+  'Empty workout': 'Tomt pass',
+  'Start with a bare bar': 'Börja med en tom stång',
   'Close': 'Stäng',
   'Previous': 'Föregående',
   '{0} photo or video': '{0} foto eller video',

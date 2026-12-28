@@ -16,8 +16,8 @@ describe('weigh-in default', () => {
     expect(freshState().weighIn).toBe(false)
   })
 
-  it('a fresh profile starts on the compact list without being asked, an existing one keeps Cards', () => {
-    expect(freshState().workoutView).toBe('compact')
+  it('a fresh profile starts on the redesigned page without being asked, an existing one keeps Cards', () => {
+    expect(freshState().workoutView).toBe('colossus')
     expect(freshState().layoutAsk).toBeUndefined()
     expect(DEF.workoutView).toBe('cards')
   })

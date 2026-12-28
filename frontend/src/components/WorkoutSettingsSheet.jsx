@@ -23,7 +23,7 @@ export function WorkoutSettings({ close }) {
   const canVibrate = vibrateSupported()
   const iPhone = appleTouchDevice()
   const wakeOK = wakeLockSupported()
-  const layout = ['list', 'compact'].includes(S.active?.workoutView || S.workoutView) ? (S.active?.workoutView || S.workoutView) : 'cards'
+  const layout = ['list', 'compact', 'colossus'].includes(S.active?.workoutView || S.workoutView) ? (S.active?.workoutView || S.workoutView) : 'cards'
   const gif = S.gifSize === 'mini' || S.gifSize === 'off' ? S.gifSize : 'full'
   const allSettings = () => closeThenNav(close, '/settings/workout')
   return <div className="ws-sheet">
@@ -58,7 +58,7 @@ export function WorkoutSettings({ close }) {
     <Section>
       <Row icon="layout" iconTint="var(--blue)" title={t('Layout')}>
         <Segmented className="seg-inline"
-          options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]}
+          options={[{ value: 'colossus', label: 'Colossus' }, { value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]}
           value={layout} onChange={v => update(s => { s.workoutView = v; if (s.active) delete s.active.workoutView })} />
       </Row>
       <Row icon="gauge" iconTint="var(--purple)" title={t('Effort per set')}>

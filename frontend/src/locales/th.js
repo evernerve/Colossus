@@ -2057,6 +2057,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'รูปความคืบหน้าหรือวิดีโอตรวจท่าทาง เก็บไว้กับการออกกำลังกายครั้งนี้',
   'Photo or video {0} of {1}': 'รูปภาพหรือวิดีโอที่ {0} จาก {1}',
   'Remove this photo or video?': 'ลบรูปภาพหรือวิดีโอนี้ไหม',
+  'Empty workout': 'เวิร์กเอาต์ว่าง',
+  'Start with a bare bar': 'เริ่มด้วยบาร์เปล่า',
   'Close': 'ปิด',
   'Previous': 'ก่อนหน้า',
   '{0} photo or video': 'รูปภาพหรือวิดีโอ {0} รายการ',

@@ -2,7 +2,7 @@
 // light, which stay their own choice. The colours are index.css [data-skin]; `dots` is what the picker
 // shows of each: page, card and raised card, dark and light.
 export interface Skin { id: string, dark: [string, string, string], light: [string, string, string] }
-const PLAIN: Skin = { id: 'plain', dark: ['#000000', '#1c1c1e', '#2c2c2e'], light: ['#f2f2f7', '#ffffff', '#ececef'] }
+const PLAIN: Skin = { id: 'plain', dark: ['#04060a', '#10151d', '#1a212b'], light: ['#f3f3ef', '#ffffff', '#eceeed'] }
 export const SKINS: readonly Skin[] = [
   PLAIN,
   { id: 'graphite', dark: ['#121315', '#1f2124', '#2a2c30'], light: ['#ebecee', '#ffffff', '#e2e3e6'] },

@@ -6138,6 +6138,8 @@ export default {
   "Hold each rep (s)": "Hold i hver gentagelse (sek.)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Hver gentagelse: ind i positionen, hold {0} sek., tilbage til hvile. Under træningen tæller en guide for dig.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Til genoptræning og kontrolleret arbejde: bliv i positionen i hver gentagelse. 0 er slået fra.",
+  'Empty workout': 'Tom træning',
+  'Start with a bare bar': 'Start med en tom stang',
   'Start an empty workout': 'Start en tom træning',
   'Starts an empty workout, and you add exercises as you go. Tap it for a practice run.': 'Starter en tom træning, og du tilføjer øvelser undervejs. Tryk for en prøvetur.',
   'Muscles this week': 'Muskler denne uge',

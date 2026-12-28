@@ -100,6 +100,7 @@ import { savedEntryRecords, liveRecordsOn } from './lib/set-records.js'
 import { RecordBadge } from './components/SetRecord.jsx'
 import { sessionPrs, buildCompletedWorkout, sessionEnd, deviceZone } from './lib/finish-workout.ts'
 import { recordsOf } from './lib/imported-records.ts'
+import { cardLines } from './lib/history-cards.ts'
 import { reopenRecord, saveReopen, readReopen, canReopen, applyReopen } from './lib/forgotten-workout.js'
 import { refillAfter, restartOnRedo } from './lib/rotation.js'
 import { isWarmupRow, hasCompletedWork, isSideSet } from './lib/workout-model.ts'
@@ -4006,11 +4007,12 @@ function mediaGoesToo(rec) {
 export const workoutDetailSheet = (w, { again } = {}) => ui().openSheet(close => <WorkoutDetail w={w} close={close} again={again} />)
 
 /* ============================ calendar ============================ */
-function Calendar({ start, close, help = false }) {
+// `only`: just that month, in the page instead of a sheet (History's month titles, MonthCalendar).
+function Calendar({ start, close = () => {}, help = false, only = false }) {
   const st = useStore(s => s.S)
   // The streak's week by week (components/StreakCalendar.jsx), with Motivation on and a workout
   // to count: a mark at the end of each row, the frozen weeks washed, one tapped week explained.
-  const streakOn = isOn(st, 'motivation') && st.workouts.length > 0
+  const streakOn = !only && isOn(st, 'motivation') && st.workouts.length > 0
   const weeks = useMemo(() => (streakOn ? streakWeeks(st) : null), [streakOn, st.workouts, st.weekStart, st.streakRule, st.recoverySessions, st.recoveryStreak, st.activities, st.activityStreak]) // eslint-disable-line react-hooks/exhaustive-deps
   // Days with a sauna, an ice bath, a massage (lib/recovery-sessions.js): a teal dot of their own.
   const recDays = useMemo(() => recoveryDays(st), [st.recoverySessions]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -4051,6 +4053,7 @@ function Calendar({ start, close, help = false }) {
   // It opens on its month, and earlier ones arriving above leave what is on screen where it is.
   useLayoutEffect(() => {
     const el = scroller.current
+    if (!el) return
     if (keep.current == null) { const at = el.querySelector(`[data-month="${open}"]`); if (at) el.scrollTop = at.offsetTop - el.offsetTop }
     else el.scrollTop = el.scrollHeight - keep.current
   }, [span[0]]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -4104,9 +4107,11 @@ function Calendar({ start, close, help = false }) {
     <div className={'cal-grid' + (weeks ? ' with-wk' : '')}>{cells}</div>
   </section>
   }
+  const days = <div className={'cal-grid cal-days' + (weeks ? ' with-wk' : '')}>{weekOrder(weekStartOf(st)).map(d => <div key={d} className="cal-h">{t(DAYS[d])}</div>)}{weeks && <div className="cal-h" aria-hidden="true" />}</div>
+  if (only) return <>{days}{month(open)}</>
   return <>
     {weeks && <StreakSummary info={weeks.info} help={help} />}
-    <div className={'cal-grid cal-days' + (weeks ? ' with-wk' : '')}>{weekOrder(weekStartOf(st)).map(d => <div key={d} className="cal-h">{t(DAYS[d])}</div>)}{weeks && <div className="cal-h" aria-hidden="true" />}</div>
+    {days}
     <div className="cal-scroll" ref={scroller} onScroll={onScroll} tabIndex={0} role="group" aria-label={t('Calendar')}>{months.map(month)}</div>
     <div className="cal-legend">
       <span><i style={{ background: 'var(--acc)' }} />{t('Trained')}</span>
@@ -4123,6 +4128,8 @@ function Calendar({ start, close, help = false }) {
     <div className="small dim" style={{ textAlign: 'center', marginTop: 10 }}>{t('Tap a trained day for details · tap any other day to plan a session')}</div>
   </>
 }
+/** One month's days, for the page: '2026-11'. */
+export const MonthCalendar = ({ month }) => <Calendar start={month + '-01'} only />
 // `help` opens the streak's how-to even after "Got it" (Stats → the streak card's link).
 export const calendarSheet = (start, { help = false } = {}) => ui().openSheet(close => <Calendar start={start} close={close} help={help} />)
 
@@ -4960,22 +4967,31 @@ function UpdateRoutine({ offers }) {
 function FinishSummary({ w, prs, e1prs = [], additions = [], offers = [], live, close }) {
   const st = useStore(s => s.S)
   const trained = loadOfWorkouts([w])
-  return <div style={{ textAlign: 'center', padding: '8px 0' }}>
+  const lines = cardLines(w, prs)
+  // The best set of an exercise as it shows its numbers: "77.5 kg × 8".
+  const bestOf = id => {
+    const l = lines.find(x => x.id === id)
+    if (!l?.best) return ''
+    const e = viewEntry(st, { ...l.entry, sets: [l.best] })
+    return setLabel(id, { ...e.sets[0], rir: undefined, rpe: undefined }, e.target, speedUnitOf(st), exUnitOf(st, id))
+  }
+  const nameOf = id => <span className={'fin-rec-n ' + exerciseNameClass(EXIDX[id])}>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}</span>
+  return <div className="fin-page">
     {/* Sticky, so the summary can be left from the top however far it has been scrolled. */}
     <div className="fin-x"><button type="button" className="iconbtn" aria-label={t('Close')} onClick={() => closeThenNav(close, '/home')}><Icon name="xmark" /></button></div>
-    <div style={{ fontSize: '2.75rem', display: 'flex', justifyContent: 'center', color: 'var(--acc-ink)', position: 'relative' }}><FinishParty live={live} /><SeasonDeco spot="finish" workout /></div>
-    <h3 style={{ margin: '8px 0' }}>{t('Workout complete!')}</h3>
-    {live && <div className="muted" data-fin-number style={{ margin: '-4px 0 12px' }}>{t('That’s workout number {0}!', st.workouts.length)}</div>}
-    <AutoEndedNote w={w} />
-    <div className="tiles fin" style={{ textAlign: 'start' }}>
+    <div className="fin-top"><FinishParty live={live} /><SeasonDeco spot="finish" workout /></div>
+    <h3>{t('Workout complete!')}</h3>
+    {live && <div className="fin-sub" data-fin-number>{t('That’s workout number {0}!', st.workouts.length)}</div>}
+    <div className="fin-sub">{setsWorkCount(setsDone(w), workSetsDone(w))}</div>
+    <div className="fin-note"><AutoEndedNote w={w} /></div>
+    <div className="tiles fin">
       <div className="tile"><div className="l">{t('Duration')}</div><div className="v v-sm">{fmtDur(w.end - w.start)}</div></div>
       <div className="tile"><div className="l">{t('Volume')}</div><div className="v v-sm">{fmtVol(sessionVolume(w, st), st.unit)}</div></div>
-      <div className="tile wide"><div className="l">{t('Sets')}</div><div className="v v-sm">{setsWorkCount(setsDone(w), workSetsDone(w))}</div></div>
-      <div className="tile narrow"><div className="l">{t('PRs')}</div><div className="v v-sm">{prs.length || '–'}</div></div>
+      <div className={'tile' + (prs.length ? ' gold' : '')}><div className="l">{t('PRs')}</div><div className="v v-sm">{prs.length || '–'}</div></div>
     </div>
-    {(prs.length > 0 || e1prs.length > 0) && <div style={{ textAlign: 'start', marginBottom: 12 }}>
-      {prs.map(id => <div key={id} className="small accent row" style={{ gap: 6, alignItems: 'flex-start' }}><Icon name="trophy" style={{ fontSize: 'var(--fs-footnote)', marginTop: 2, flex: 'none' }} /><span>{t('New PR:')} <span className={exerciseNameClass(EXIDX[id])}>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : id}</span></span></div>)}
-      {e1prs.map(p => <div key={p.id} className="small accent row" style={{ gap: 6, alignItems: 'flex-start' }}><Icon name="chartLine" style={{ fontSize: 'var(--fs-footnote)', marginTop: 2, flex: 'none' }} /><span>{t('Best estimated 1RM:')} <span className={exerciseNameClass(EXIDX[p.id])}>{EXIDX[p.id] ? exerciseNameFor(EXIDX[p.id]) : p.id}</span> · {fmtNum(p.est)} {st.unit}</span></div>)}
+    {(prs.length > 0 || e1prs.length > 0) && <div className="fin-recs">
+      {prs.map(id => <div key={id} className="fin-rec"><span className="grow"><small className="vh">{t('New PR:')}</small> {nameOf(id)}</span><b><Icon name="trophy" />{bestOf(id)}</b></div>)}
+      {e1prs.map(p => <div key={p.id} className="fin-rec e1"><span className="grow"><small>{t('Best estimated 1RM:')}</small> {nameOf(p.id)}</span><b><Icon name="chartLine" />{fmtNum(p.est)} {st.unit}</b></div>)}
     </div>}
     <CircuitResults w={w} />
     {/* Done is one tap away right under the numbers: the body map, what's next and the photo
@@ -4986,9 +5002,8 @@ function FinishSummary({ w, prs, e1prs = [], additions = [], offers = [], live, 
           card History's Share as image makes. */}
       {isOn(st, 'motivation') && <Button variant="tinted" icon="share" data-fin-share onClick={() => shareWorkoutSheet(S().workouts.find(x => x.id === w.id) || w)}>{t('Share')}</Button>}
     </div>
-    <div style={{ height: 14 }} />
-    <h4 className="sec" style={{ textAlign: 'start' }}>{t('What you just trained')}</h4>
-    <BodyMap load={trained} body={st.body} hits={rankOf(trained).worked} />
+    <h4 className="vh">{t('What you just trained')}</h4>
+    <BodyMap zoom load={trained} body={st.body} hits={rankOf(trained).worked} />
     <div style={{ height: 14 }} />
     <LastAndNext st={st} w={w} />
     <CardioDone st={st} w={w} />

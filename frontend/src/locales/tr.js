@@ -2046,6 +2046,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'Bir gelişim fotoğrafı ya da tekniğini kontrol etmek için bir video, bu antrenmanla birlikte saklanır.',
   'Photo or video {0} of {1}': 'Fotoğraf veya video {0}/{1}',
   'Remove this photo or video?': 'Bu fotoğraf veya video kaldırılsın mı?',
+  'Empty workout': 'Boş antrenman',
+  'Start with a bare bar': 'Boş barla başla',
   'Close': 'Kapat',
   'Previous': 'Önceki',
   '{0} photo or video': '{0} fotoğraf veya video',

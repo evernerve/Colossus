@@ -2977,6 +2977,8 @@ export default {
   "The icon could not be changed.": "نماد را نمی‌توان تغییر داد.",
   "Try the Halloween app icon": "نماد برنامه هالووین را امتحان کنید",
   // --- filled in for v1.4.5: strings added since this pack was contributed ---
+  'Empty workout': 'تمرین خالی',
+  'Start with a bare bar': 'با میلهٔ خالی شروع کن',
   'Same muscle and exercise type. The movement may differ.': 'همان عضله و همان نوع تمرین. ممکن است حرکت فرق داشته باشد.',
   'Related muscles and exercise type. The movement may differ.': 'عضلات مرتبط و همان نوع تمرین. ممکن است حرکت فرق داشته باشد.',
   'Same muscle, different exercise type. Check suitability.': 'همان عضله، نوع تمرین متفاوت. مناسب بودنش را بررسی کنید.',

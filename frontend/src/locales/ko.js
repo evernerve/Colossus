@@ -2046,6 +2046,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': '진행 상황 사진이나 자세 점검 동영상을 이 운동에 함께 보관합니다.',
   'Photo or video {0} of {1}': '사진·동영상 {1}개 중 {0}번째',
   'Remove this photo or video?': '이 사진 또는 동영상을 제거할까요?',
+  'Empty workout': '빈 운동',
+  'Start with a bare bar': '빈 바로 시작하기',
   'Close': '닫기',
   'Previous': '이전',
   '{0} photo or video': '사진·동영상 {0}개',

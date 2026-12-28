@@ -2049,6 +2049,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'Egy fotó a fejlődésedről vagy egy videó a technikád ellenőrzéséhez, ehhez az edzéshez mentve.',
   'Photo or video {0} of {1}': '{0}. fotó vagy videó / {1}',
   'Remove this photo or video?': 'Eltávolítod ezt a fotót vagy videót?',
+  'Empty workout': 'Üres edzés',
+  'Start with a bare bar': 'Kezdd üres rúddal',
   'Close': 'Bezárás',
   'Previous': 'Előző',
   '{0} photo or video': '{0} fotó vagy videó',

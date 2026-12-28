@@ -2036,6 +2036,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'Фото прогресу чи відео для перевірки техніки, збережені разом із цим тренуванням.',
   'Photo or video {0} of {1}': 'Фото чи відео {0} з {1}',
   'Remove this photo or video?': 'Видалити це фото чи відео?',
+  'Empty workout': 'Порожнє тренування',
+  'Start with a bare bar': 'Почати з порожнього грифа',
   'Close': 'Закрити',
   'Previous': 'Назад',
   '{0} photo or video': 'Фото чи відео: {0}',

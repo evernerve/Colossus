@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, dayOverridden } from '../lib/history.ts'
-import { todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN } from '../lib/format.ts'
+import { todayISO, isoOf, weekStartOf, weekDayOffset, DAYS, DAYN, capFirst, exCount } from '../lib/format.ts'
 import { t, tn, dateLocale } from '../lib/i18n.js'
 import { dayOverrideSheet, starterPlanSheet, startFlow, workoutDetailSheet } from '../sheets.jsx'
 import { startOrPreview } from '../components/StartSheets.jsx'
@@ -27,7 +27,21 @@ import { activityDays } from '../lib/activities.js'
 import { recoveryDays } from '../lib/recovery-sessions.js'
 import { programmeChip } from '../lib/programmes.js'
 import { SeasonDeco } from '../components/Seasonal.jsx'
+import { BareBar } from '../components/Gear.jsx'
+import bar from '../assets/bar.webp'
 import { FastingLine } from '../components/SisterApps.jsx'
+
+// Today's session, as big as it is important: the bar is loaded, and a tap picks it up.
+function TodayHero({ routines, name, moved, onStart }) {
+  const n = routines.reduce((k, r) => k + (r.ex?.length || 0), 0)
+  return <button type="button" className="todayhero" data-tour="today" onClick={onStart}>
+    <img src={bar} alt="" />
+    <span className="todayhero-c"><span className="grow">
+      <small>{t('Today')}{moved ? ' · ' + t('rescheduled') : ''}</small>
+      <b>{name}</b><small>{exCount(n)}</small></span>
+      <span className="todayhero-go">{t('Start')}<Icon name="chevronRight" /></span></span>
+  </button>
+}
 
 // The Workout tab (/home, where the app opens): today's session, Start, and your routines.
 // The cards that were here are on Profile, weight and measurements on Stats.
@@ -35,6 +49,7 @@ export default function Home() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const [weekOffset, setWeekOffset] = useState(0)
+  const [week, setWeek] = useState(false)
   // Once per app start: What's new after an update, or that a newer APK is out (components/WhatsNew.jsx).
   // Only once the profile is in: before that an upgrade looks like a fresh install and its notes are lost.
   const ready = useStore(s => s.ready)
@@ -130,40 +145,56 @@ export default function Home() {
   const doneRows = !S.active && !splitDay && doneToday && loggedToday.length > 1
     ? [...loggedToday].sort((a, b) => (a.start || 0) - (b.start || 0)) : null
 
-  return <div className="narrow">
+  // Today's session is the big card while it is still to do; the week, folded away, opens from the header.
+  const hero = !S.active && !doneToday && !splitDay && todayRoutines.length > 0
+  const leftLine = left && (left.left > 0 ? tn('{0} of {1} left this week', '{0} of {1} left this week', left.left, left.of) : t('All done this week. Nice.'))
+  return <div className="narrow home">
     <div className="hdr tab-hdr">
       <SeasonDeco spot="header-bats" />
-      <div><h1>{t('Workout')}</h1><div className="sub">{today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div>
-      <PlanMenuButton />
+      <div><h1>{capFirst(today.toLocaleDateString(dateLocale(), { weekday: 'long' }))}</h1>
+        <div className="sub">{today.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' })}{leftLine && <> · <span className={'wkleft' + (left.left > 0 ? '' : ' done')}>{leftLine}</span></>}</div></div>
+      <div className="row" style={{ gap: 8 }}>
+        <button type="button" className="iconbtn" data-tour="home-schedule" aria-expanded={week} aria-controls="home-week" aria-label={t('This week')} title={t('This week')} onClick={() => setWeek(w => !w)}><Icon name="calendar" /></button>
+        <PlanMenuButton />
+      </div>
     </div>
     <TrainerNotice />
+    {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
+    {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
 
-    <div className="card">
-      {/* A running programme (lib/programmes.js) wrote this week's plan: where it stands, one tap from its screen. */}
-      {progChip && <button type="button" className="chip ichip prog-chip" onClick={() => nav('/plan/programmes')}><Icon name="calendar" /><span>{progChip}</span></button>}
-      {/* A coach week runs by order, not by weekday, so its progress row stands in for the
-          seven dots (components/QueueRow.jsx). The today row below stays as it is: the queue's
-          next session reaches it through effectiveRoutineIds like any planned routine. */}
-      {rotating ? (queue ? <QueueRow S={S} today={todayISO()} onStart={onQueueStart} managed={managedQueue} /> : <div className="empty">
-        {t('No rotation yet. Add routines in the order you want to train them. The first one you haven’t logged stays up next.')}
-        <div style={{ marginTop: 10 }}><Button size="sm" variant="tinted" onClick={() => nav('/plan')}>{t('Schedule')}</Button></div>
-      </div>) : <>
-        <div className="row between" style={{ marginBottom: 8 }}>
-          <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 'var(--fs-subhead)' }} onClick={() => setWeekOffset(w => w - 1)} aria-label={t('Previous week')}><Icon name="chevronLeft" /></button>
-          <div className="small muted" style={{ fontWeight: 500 }}>{wkLabel}</div>
-          <button className="iconbtn" style={{ width: 30, height: 30, fontSize: 'var(--fs-subhead)' }} onClick={() => setWeekOffset(w => w + 1)} aria-label={t('Next week')}><Icon name="chevronRight" /></button>
-        </div>
-        <div className="week">{strip}</div>
-      </>}
-      {/* The week's plan as a countdown (#753, lib/week-left.js): "2 of 4 left this week". */}
-      {left && <div className={'small dim wkleft' + (left.left > 0 ? '' : ' done')}>
-        {left.left > 0 ? tn('{0} of {1} left this week', '{0} of {1} left this week', left.left, left.of) : t('All done this week. Nice.')}
-      </div>}
-      {/* Once today's session is logged the row stops asking for it. The week strip already
-          knew (its dot goes 'done'); this row did not, so a finished day kept showing the
-          routine name behind a green Start tag and read as still outstanding (issue #4).
-          An in-progress session still wins — that one is happening right now. Tapping a done
-          row opens that workout, with Start another session there for a second one. */}
+    <div className={'unfold' + (week ? ' open' : '')} id="home-week" inert={!week}><div>
+      <div className="card">
+        {/* A coach week runs by order, not by weekday, so its progress row stands in for the
+            seven dots (components/QueueRow.jsx). The today row below stays as it is: the queue's
+            next session reaches it through effectiveRoutineIds like any planned routine. */}
+        {rotating ? (queue ? <QueueRow S={S} today={todayISO()} onStart={onQueueStart} managed={managedQueue} /> : <div className="empty">
+          {t('No rotation yet. Add routines in the order you want to train them. The first one you haven’t logged stays up next.')}
+        </div>) : <>
+          <div className="row between" style={{ marginBottom: 8 }}>
+            <button className="iconbtn" onClick={() => setWeekOffset(w => w - 1)} aria-label={t('Previous week')}><Icon name="chevronLeft" /></button>
+            <div className="small muted" style={{ fontWeight: 600 }}>{wkLabel}</div>
+            <button className="iconbtn" onClick={() => setWeekOffset(w => w + 1)} aria-label={t('Next week')}><Icon name="chevronRight" /></button>
+          </div>
+          <div className="week">{strip}</div>
+        </>}
+        <Button size="sm" icon="calendar" style={{ marginTop: 14 }} onClick={() => nav('/plan')}>{t('Schedule')}</Button>
+      </div>
+    </div></div>
+
+    {/* The empty workout, first on the page: whatever is planned, this starts with nothing in it. */}
+    {!S.active && <div className="bare">
+      <BareBar />
+      <button type="button" className="bare-go" data-tour="start" aria-label={t('Start an empty workout')} onClick={onStart}>
+        <span><b>{t('Empty workout')}</b><small>{t('Start with a bare bar')}</small></span>
+        <i aria-hidden="true"><Icon name="plus" /></i>
+      </button>
+      <PasteButton />
+    </div>}
+
+    {/* Once today's session is logged the row stops asking for it (issue #4). An in-progress session
+        still wins: that one is happening right now. Tapping a done row opens that workout, with
+        Start another session there for a second one. */}
+    <div className="todays">
       {splitDay ? apartSessions.map((x, i) => {
         const name = deriveSessionName(x.routines.map(r => r.name))
         return <div key={x.ids.join('+')} className="today-row today-split" data-tour={i ? undefined : 'today'} {...tappable(() => startOrPreview(x.ids))}>
@@ -188,7 +219,7 @@ export default function Home() {
             </div>
           </div>
           <span className="tag today-done-tag">{t('Done')}</span>
-        </div>) : <div className="today-row" data-tour="today" {...tappable(onToday)}>
+        </div>) : hero ? <TodayHero routines={todayRoutines} name={todayName} moved={!!todayOvr} onStart={onToday} /> : <div className="today-row" data-tour="today" {...tappable(onToday)}>
         <div className="row" style={{ gap: 9, minWidth: 0 }}>
           <span className="lrow-i" style={{ background: S.active ? 'var(--orange)' : doneToday ? 'var(--surface-3)' : routine ? 'var(--acc)' : 'var(--surface-3)',
             // the rest day's moon on the grey square: white on #e3e3e8 vanished in the light theme
@@ -211,19 +242,15 @@ export default function Home() {
           : routine ? <MiniBodyMap routines={todayRoutines} body={S.body} />
           : <Icon name="plus" className="chev" />}
       </div>}
-      {/* openNutrition's fasting window (lib/sister-nutrition.js), when this device is linked. */}
-      <FastingLine />
-      {!S.active && <div className="home-start">
-        <Button variant="primary" icon="plus" data-tour="start" onClick={onStart}>{t('Start an empty workout')}</Button>
-        <PasteButton />
-      </div>}
-      {/* Rotation mode has no week strip, and the today row starts what is planned, so a day
-          changed for today had no way back to its day sheet (#1974). This is that way. */}
-      {!S.active && rotating && todayOvr && <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-        <Button size="sm" variant="ghost" className="dim" icon="calendar" onClick={() => dayOverrideSheet(todayISO())}>{t('Change today’s plan')}</Button>
-      </div>}
-      <SeasonDeco spot="home-hero" />
     </div>
+    {/* openNutrition's fasting window (lib/sister-nutrition.js), when this device is linked. */}
+    <FastingLine />
+    {/* Rotation mode has no week strip, and the today row starts what is planned, so a day
+        changed for today had no way back to its day sheet (#1974). This is that way. */}
+    {!S.active && rotating && todayOvr && <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
+      <Button size="sm" variant="ghost" className="dim" icon="calendar" onClick={() => dayOverrideSheet(todayISO())}>{t('Change today’s plan')}</Button>
+    </div>}
+    <SeasonDeco spot="home-hero" />
 
     {/* Christmas (lib/seasonal.js): the advent calendar's card, 1 to 24 December, from the theme's chunk. */}
     <SeasonDeco spot="home-advent" />
@@ -239,9 +266,8 @@ export default function Home() {
     {S.routines.length > 0 && <>
       <div className="row between plan-sec-h home-routines-h">
         <h2 className="home-sec">{t('Routines')}</h2>
-        <Button size="sm" variant="ghost" icon="calendar" data-tour="home-schedule" onClick={() => nav('/plan')}>{t('Schedule')}</Button>
       </div>
-      <div data-tour="home-routines"><RoutineList /></div>
+      <div data-tour="home-routines"><RoutineList without={hero && todayRoutines.length === 1 ? routine.id : null} /></div>
     </>}
   </div>
 }

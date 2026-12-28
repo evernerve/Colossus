@@ -90,4 +90,22 @@ describe('History grows as it is scrolled', () => {
     const host = mount(History)
     expect(rows(host)).toBe(150)
   })
+
+  it('unfolds a month\'s calendar under its title, one month at a time, closed to begin with', () => {
+    install(70)
+    const host = mount(History)
+    const titles = () => [...host.querySelectorAll('.hmonth-t')]
+    const tap = el => act(() => { el.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    expect(host.querySelector('.hmonth-cal')).toBeNull()
+    tap(titles()[0])
+    expect(titles()[0].getAttribute('aria-expanded')).toBe('true')
+    // 70 days from 1 January 2025 end on 11 March
+    expect(host.querySelectorAll('.hmonth-cal .cal-d').length).toBe(31)
+    expect(host.querySelectorAll('.hmonth-cal .cal-d.has').length).toBe(11)
+    tap(titles()[1])
+    expect(host.querySelectorAll('.hmonth-cal').length).toBe(1)
+    expect(host.querySelectorAll('.hmonth-cal .cal-d').length).toBe(28)
+    tap(titles()[1])
+    expect(host.querySelector('.hmonth-cal')).toBeNull()
+  })
 })

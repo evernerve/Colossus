@@ -14,6 +14,8 @@ import { workoutMediaCount } from './WorkoutMedia.jsx'
 import { workoutGymLabel } from '../lib/gym-inventory.ts'
 import { lookOf } from '../lib/look.ts'
 import { useHold } from '../lib/use-hold.js'
+import { loadOfWorkouts } from '../lib/muscles.ts'
+import { BodyPicture } from './MiniBodyMap.jsx'
 import Icon from './Icon.jsx'
 
 function HistoryCard({ w, onOpen, onMenu, tour }) {
@@ -23,6 +25,8 @@ function HistoryCard({ w, onOpen, onMenu, tour }) {
   const look = lookOf(S)
   const records = recordsOf(S, w)
   const lines = useMemo(() => cardLines(w, records), [w, records])
+  const load = useMemo(() => loadOfWorkouts([w]), [w])
+  const body = look.histStats && Object.values(load).some(v => v > 0)
   const ms = workoutDuration(w), vol = sessionVolume(w, S)
   const prs = records.length
   const media = workoutMediaCount(w), gym = workoutGymLabel(S, w)
@@ -32,7 +36,7 @@ function HistoryCard({ w, onOpen, onMenu, tour }) {
     const e = viewEntry(S, { ...l.entry, sets: [l.best] })
     return setLabel(l.id, { ...e.sets[0], rir: undefined, rpe: undefined }, e.target, speedUnitOf(S), exUnitOf(S, l.id))
   }
-  return <div className="card tap-host hcard" data-tour={tour} {...hold}>
+  return <div className={'card tap-host hcard' + (body ? ' has-map' : '')} data-tour={tour} {...hold}>
     <div className="hcard-top">
       {/* The name opens the workout, stretched over the whole card (.tap-main); the menu sits above it. */}
       <button type="button" className="tap-main" aria-haspopup="dialog" onClick={() => onOpen(w)}>
@@ -42,6 +46,8 @@ function HistoryCard({ w, onOpen, onMenu, tour }) {
       {onMenu && <button type="button" className="iconbtn" aria-haspopup="dialog" aria-label={t('Workout options')} title={t('Workout options')}
         onClick={() => onMenu(w)}><Icon name="more" /></button>}
     </div>
+    {/* What it trained, up close for a day of only the upper or the lower body. */}
+    {body && <span className="hcard-map" aria-hidden="true"><BodyPicture load={load} body={S.body} height={128} zone="auto" side="auto" /></span>}
     {look.histStats && <div className="hcard-n">
       {ms >= 60000 && <span><Icon name="clock" />{fmtDur(ms)}</span>}
       {vol > 0 && <span><Icon name="barbell" />{fmtVol(vol, S.unit)}</span>}

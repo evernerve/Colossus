@@ -2034,6 +2034,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'Ảnh tiến độ hoặc video kiểm tra form, được lưu cùng buổi tập này.',
   'Photo or video {0} of {1}': 'Ảnh hoặc video {0}/{1}',
   'Remove this photo or video?': 'Xóa ảnh hoặc video này?',
+  'Empty workout': 'Buổi tập trống',
+  'Start with a bare bar': 'Bắt đầu với thanh đòn trống',
   'Close': 'Đóng',
   'Previous': 'Trước',
   '{0} photo or video': '{0} ảnh hoặc video',

@@ -179,6 +179,12 @@ one are **CC0 1.0**. `rest-round-bell.wav` is
 format; the app names the author beside the sound in Settings. Every file's source, author and
 licence is in [`frontend/public/sounds/SOURCES.md`](frontend/public/sounds/SOURCES.md).
 
+## The typeface: Inter
+
+The app is set in **Inter** (<https://rsms.me/inter/>), Copyright 2016 The Inter Project Authors,
+under the SIL Open Font License 1.1. The licence is beside the font, in
+[`frontend/src/assets/fonts/Inter-LICENSE.txt`](frontend/src/assets/fonts/Inter-LICENSE.txt).
+
 ## Garmin watches: the Connect IQ Mobile SDK
 
 The phone's link to the openGym Garmin watch app (docs/GARMIN.md) uses Garmin's **Connect IQ

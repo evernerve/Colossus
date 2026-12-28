@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import BodyMap, { useBodyPaths } from './BodyMap.jsx'
 import { INERT, MUSCLES, levelsOf, loadOfRoutine } from '../lib/muscles.ts'
+import { cropOf, sideOf, zoneOf } from '../lib/body-zone.ts'
 import { regionLevel } from '../lib/body-geometry-level.js'
 
 // A thumbnail of what one or more routines hit, for list rows (Plan's routines, the Workout tab).
@@ -17,28 +18,31 @@ const CLASSES = ['bm-sil', 'bm-m l0', 'bm-m l1', 'bm-m l2', 'bm-m l3', 'bm-m l4'
 
 // Canvas colours come from the same rules as the shapes: one empty path per class, read back.
 const readColours = el => [...el.querySelectorAll('path')].map(p => getComputedStyle(p).fill)
-const box = v => v.vb.split(/[\s,]+/).map(Number)
 
 /** The canvas for these levels, drawn on first use; null where this engine cannot. */
-function picture(g, body, levels, colours, line, dpr, H) {
-  const key = [body, dpr, H, line, ...colours, ...MUSCLES.map(m => levels[m] || 0)].join('|')
+function picture(g, body, levels, colours, line, dpr, H, zone = 'full', side = 'both') {
+  const key = [body, dpr, H, zone, side, line, ...colours, ...MUSCLES.map(m => levels[m] || 0)].join('|')
   const had = PICS.get(key)
   if (had) return had
-  const views = [g.front, g.back].map(v => ({ v, b: box(v) }))
+  const views = (side === 'both' ? [g.front, g.back] : [g[side]]).map(v => ({ v, b: cropOf(v.vb, zone) }))
   const widths = views.map(({ b }) => H * b[2] / b[3])
   const c = document.createElement('canvas')
-  c.width = Math.ceil((widths[0] + GAP + widths[1]) * dpr)
+  c.width = Math.ceil((widths[0] + (widths.length > 1 ? GAP + widths[1] : 0)) * dpr)
   c.height = Math.ceil(H * dpr)
   // Kept in main memory: a picture this small is cheaper to copy than to hand to the GPU as shapes.
   const x = c.getContext?.('2d', { willReadFrequently: true })
   if (!x || typeof Path2D !== 'function') return null
   views.forEach(({ v, b }, i) => {
     const k = H * dpr / b[3]
+    x.setTransform(1, 0, 0, 1, 0, 0)
+    x.save()
+    if (zone !== 'full') { x.beginPath(); x.rect((i ? widths[0] + GAP : 0) * dpr, 0, widths[i] * dpr, H * dpr); x.clip() }
     x.setTransform(k, 0, 0, k, (i ? widths[0] + GAP : 0) * dpr - b[0] * k, -b[1] * k)
     x.lineJoin = 'round'; x.lineWidth = 3; x.strokeStyle = line
     const draw = (slug, colour) => { for (const d of v.p[slug] || []) { const p = new Path2D(d); x.fillStyle = colour; x.fill(p); x.stroke(p) } }
     for (const slug of INERT) draw(slug, colours[0])
     for (const slug of MUSCLES) draw(slug, colours[1 + regionLevel(levels, slug, v)])
+    x.restore()
   })
   if (PICS.size >= PICS_MAX) PICS.delete(PICS.keys().next().value)
   PICS.set(key, c)
@@ -59,8 +63,10 @@ function onLook(fn) {
 
 const canDraw = () => typeof Path2D === 'function' && typeof HTMLCanvasElement === 'function'
 
-/** The map as a picture `height` px high (`.bodymap.bm-mini` colours). */
-export function BodyPicture({ load, body = 'male', height = ROW }) {
+/** The map as a picture `height` px high (`.bodymap.bm-mini` colours). `zone` crops it to a part of
+ *  the body and `side` picks one view; 'auto' leaves either to the work (lib/body-zone.ts). */
+export function BodyPicture({ load, body = 'male', height = ROW, zone: askZone = 'full', side: askSide = 'both' }) {
+  const zone = askZone === 'auto' ? zoneOf(load) : askZone, side = askSide === 'auto' ? sideOf(load) : askSide
   const paths = useBodyPaths()
   const canvas = useRef(null), probe = useRef(null)
   const [failed, setFailed] = useState(false)
@@ -72,7 +78,7 @@ export function BodyPicture({ load, body = 'male', height = ROW }) {
     const paint = () => {
       const el = canvas.current, svg = probe.current
       if (!el || !svg) return
-      const pic = picture(g, body, levels, readColours(svg), getComputedStyle(svg.querySelector('path')).stroke, Math.min(3, window.devicePixelRatio || 1), height)
+      const pic = picture(g, body, levels, readColours(svg), getComputedStyle(svg.querySelector('path')).stroke, Math.min(3, window.devicePixelRatio || 1), height, zone, side)
       if (!pic) { setFailed(true); return }
       if (pic === last) return
       last = pic
@@ -82,9 +88,9 @@ export function BodyPicture({ load, body = 'male', height = ROW }) {
     }
     paint()
     return onLook(paint)
-  }, [g, body, levels, failed, height])
+  }, [g, body, levels, failed, height, zone, side])
   if (failed || !canDraw()) return <BodyMap className="bm-mini" load={load} body={body} />
-  return <div className="bodymap bm-mini">
+  return <div className={'bodymap bm-mini z-' + zone}>
     {g ? <canvas ref={canvas} className="bm-pic" style={{ height }} /> : <div className="bm-ph" style={{ height }} />}
     <svg ref={probe} className="bm-v bm-probe" width="0" height="0">{CLASSES.map(c => <path key={c} className={c} />)}</svg>
   </div>

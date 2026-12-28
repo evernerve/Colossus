@@ -2030,6 +2030,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': '附上體態進步照或動作動作檢視影片，與該次訓練一同歸檔。',
   'Photo or video {0} of {1}': '相片或影片 {0} / {1}',
   'Remove this photo or video?': '確定要刪除這支影片或照片？',
+  'Empty workout': '空白訓練',
+  'Start with a bare bar': '從空槓開始',
   'Close': '關閉',
   'Previous': '前一個',
   '{0} photo or video': '{0} 個相片或影片',

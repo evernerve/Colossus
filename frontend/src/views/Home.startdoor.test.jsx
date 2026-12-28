@@ -74,10 +74,10 @@ describe('the Start button', () => {
     expect(startFlow).toHaveBeenCalledWith([])
     expect(startOrPreview).not.toHaveBeenCalled()
   })
-  it('leaves today’s plan one tap away, on its row', () => {
+  it('leaves today’s plan one tap away, on its card', () => {
     setS(); mount()
     startOrPreview.mockClear()
-    act(() => host.querySelector('.today-row').click())
+    act(() => host.querySelector('.todayhero').click())
     expect(startOrPreview).toHaveBeenCalledWith(['r1'])
   })
   it('is gone while a workout runs', () => {

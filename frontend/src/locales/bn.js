@@ -2094,6 +2094,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'প্রগ্রেসের একটি ছবি বা ফর্ম চেকের একটি ভিডিও, এই ওয়ার্কআউটের সাথে রাখা।',
   'Photo or video {0} of {1}': 'ছবি বা ভিডিও {0} / {1}',
   'Remove this photo or video?': 'এই ছবি বা ভিডিও সরাবেন?',
+  'Empty workout': 'খালি ওয়ার্কআউট',
+  'Start with a bare bar': 'খালি বার দিয়ে শুরু করুন',
   'Close': 'বন্ধ করুন',
   'Previous': 'আগের',
   '{0} photo or video': '{0}টি ছবি বা ভিডিও',

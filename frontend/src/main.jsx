@@ -11,9 +11,12 @@ import { registerDailyFormSource } from './lib/daily-form.js'
 import './admin.css'
 import './coach.css'
 import './index.css'
+// The look of the app (type, colours, glass), over the layout in index.css.
+import './redesign.css'
 import { hideBoot, handOverFromLaunchScreen } from './lib/boot.js'
 import { guardFocusZoom } from './lib/viewport-zoom.js'
 import { initBuildCaps } from './lib/channel.js'
+import { startGlass } from './lib/glass.ts'
 import { startNetLog } from './lib/net-log.js'
 import { applyDisplay } from './lib/display-prefs.js'
 import { setShownWords } from './lib/i18n-core.ts'
@@ -38,6 +41,8 @@ applyDisplay()
 
 // Settings → About → Network log (lib/net-log.js): from the very first request on.
 if (MOBILE) startNetLog()
+
+startGlass()
 
 const render = () => createRoot(document.getElementById('root')).render(
   <StrictMode><App /></StrictMode>

@@ -107,7 +107,7 @@ const SERVER_STATE = { _ts: 1000, _rev: 5, unit: 'kg', restSec: 90, workouts: [w
 // At collection, not in a hook: the cold transform of the store's imports (the 1 MB exercise
 // table among them) takes seconds, and under a parallel run it went past the hook's timeout.
 // Already on the one-page layout: that move would count as a change of its own.
-const DEF = { ...(await import('./useStore.js')).DEF, onePage: true }
+const DEF = { ...(await import('./useStore.js')).DEF, onePage: true, heroPage: true }
 // `synced`: it last agreed with the server under this version, so it knows what that copy was.
 function pairedPhone({ localStorage: withLocal = true, mirror, synced = true } = {}) {
   h.files.clear()

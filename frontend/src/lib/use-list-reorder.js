@@ -24,6 +24,9 @@ import { scrollHostFor, autoScrollStep } from './drag-scroll.js'
 //   <div ref={r.listRef}>{items.map((x, i) => <div data-reorder-row data-reorder-key={x.id}
 //     style={r.rowStyle(i)} {...r.press(i)}> … <button {...r.handle(i)} /></div>)}</div>
 //
+// Rows laid out side by side (tiles, two or more to a line) move the same way, in both directions:
+// the held one goes where the slot nearest to it is, and the ones between shift one slot along.
+//
 // `to` is the row's index after the move, so splice(from, 1) then splice(to, 0, row) applies it.
 export const HOLD_MS = 320
 export const SLOP = 8
@@ -35,6 +38,19 @@ const reduced = () => {
   try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch { return false }
 }
 const scrollOf = host => (host === window ? (window.scrollY || document.scrollingElement?.scrollTop || 0) : host.scrollTop)
+
+/** The slot whose middle is nearest to a held tile's, `dx`/`dy` from where it was lifted. */
+export const nearestSlot = (rects, from, dx, dy) => {
+  const mid = r => [r.left + r.width / 2, r.top + r.height / 2]
+  const [x, y] = mid(rects[from])
+  let best = from, far = Infinity
+  rects.forEach((r, k) => {
+    const [a, b] = mid(r), d = Math.hypot(a - x - dx, b - y - dy)
+    if (d < far) { far = d; best = k }
+  })
+  return best
+}
+const sideBySide = rects => rects.some((r, k) => k > 0 && r.width > 0 && Math.abs(r.top - rects[k - 1].top) < 1 && Math.abs(r.left - rects[k - 1].left) >= r.width / 2)
 
 export function useListReorder(count, onMove) {
   const listRef = useRef(null)
@@ -52,12 +68,12 @@ export function useListReorder(count, onMove) {
   // every row on screen and must not read as a move (review 1.4.6, 40 of 40 rows slid).
   const measure = () => {
     const m = new Map()
-    const base = listRef.current?.getBoundingClientRect()?.top
+    const list = listRef.current?.getBoundingClientRect(), base = list?.top
     if (!Number.isFinite(base)) return m
     for (const row of rowsOf()) {
       const key = row.getAttribute('data-reorder-key')
-      const top = row.getBoundingClientRect()?.top
-      if (key != null && Number.isFinite(top)) m.set(key, top - base)
+      const box = row.getBoundingClientRect(), top = box?.top
+      if (key != null && Number.isFinite(top)) m.set(key, { y: top - base, x: (box.left - list.left) || 0 })
     }
     return m
   }
@@ -97,14 +113,23 @@ export function useListReorder(count, onMove) {
       for (const row of rowsOf()) {
         const key = row.getAttribute('data-reorder-key')
         const was = tops.current.get(key), is = now.get(key)
-        if (was == null || is == null || Math.abs(was - is) < 0.5 || typeof row.animate !== 'function') continue
-        row.animate([{ transform: `translateY(${was - is}px)` }, { transform: 'translateY(0)' }], { duration: FLIP_MS, easing: EASE })
+        if (was == null || is == null || (Math.abs(was.y - is.y) < 0.5 && Math.abs(was.x - is.x) < 0.5) || typeof row.animate !== 'function') continue
+        const from = Math.abs(was.x - is.x) < 0.5 ? `translateY(${was.y - is.y}px)` : `translate(${was.x - is.x}px,${was.y - is.y}px)`
+        row.animate([{ transform: from }, { transform: 'translateY(0)' }], { duration: FLIP_MS, easing: EASE })
       }
     }
     tops.current = now
   })
 
   const place = g => {
+    if (g.grid) {
+      const dx = g.x - g.x0, dy = g.y - g.y0 + (scrollOf(g.host) - g.scroll0)
+      const to = nearestSlot(g.rects, g.from, dx, dy)
+      if (to !== g.to) vibrate(6)
+      g.to = to
+      setDrag({ from: g.from, to, dx, dy, rects: g.rects })
+      return
+    }
     // Where the held row is in the list's own coordinates: the finger's travel plus how far the
     // page scrolled under it since the lift.
     // Far enough to pass the first and the last row's middle, whichever of their edges that
@@ -137,7 +162,7 @@ export function useListReorder(count, onMove) {
     g.frame = requestAnimationFrame(tick)
   }
 
-  const begin = (i, pointerId, y, el) => {
+  const begin = (i, pointerId, y, el, x = 0) => {
     const rows = rowsOf()
     if (!rows[i] || !listRef.current) return false
     const rects = rows.map(row => row.getBoundingClientRect())
@@ -148,13 +173,13 @@ export function useListReorder(count, onMove) {
     const stride = Number.isFinite(gap) && rects[i].height > 0 ? rects[i].height + Math.max(0, gap)
       : rects.length > 1 ? Math.abs(rects[1].top - rects[0].top) || rects[0].height : rects[0].height
     const host = scrollHostFor(listRef.current)
-    gesture.current = { id: pointerId, el, row: rows[i], from: i, to: i, y0: y, y, rects, stride, host, scroll0: scrollOf(host), frame: null }
+    gesture.current = { id: pointerId, el, row: rows[i], from: i, to: i, y0: y, y, x0: x, x, grid: sideBySide(rects), rects, stride, host, scroll0: scrollOf(host), frame: null }
     // The lifted look (index.css [data-held]): the same shadow on every list.
     rows[i].setAttribute('data-held', '')
     // A bottom sheet the list sits in, and a row's swipe, read this and leave the finger alone.
     listRef.current.setAttribute('data-reordering', '')
     try { el.setPointerCapture?.(pointerId) } catch { /* unsupported, or the pointer is gone */ }
-    setDrag({ from: i, to: i, dy: 0, stride })
+    setDrag({ from: i, to: i, dx: 0, dy: 0, stride, rects: gesture.current.grid ? rects : null })
     return true
   }
 
@@ -164,6 +189,7 @@ export function useListReorder(count, onMove) {
     if (e.pointerId !== g.id) { end(false); return }
     e.preventDefault()
     g.y = e.clientY
+    g.x = e.clientX
     place(g)
     if (g.frame == null && typeof requestAnimationFrame === 'function') g.frame = requestAnimationFrame(tick)
   }
@@ -194,7 +220,7 @@ export function useListReorder(count, onMove) {
       if (gesture.current) return
       e.preventDefault()
       e.stopPropagation()
-      if (begin(i, e.pointerId, e.clientY, e.currentTarget)) vibrate(12)
+      if (begin(i, e.pointerId, e.clientY, e.currentTarget, e.clientX)) vibrate(12)
     },
     onPointerMove: follow,
     onPointerUp: e => { if (gesture.current && e.pointerId === gesture.current.id) end(true) },
@@ -223,7 +249,7 @@ export function useListReorder(count, onMove) {
       h.timer = setTimeout(() => {
         if (hold.current !== h) return
         hold.current = null
-        if (begin(i, h.id, h.y, el)) vibrate(12)
+        if (begin(i, h.id, h.y, el, h.x)) vibrate(12)
       }, HOLD_MS)
       hold.current = h
     },
@@ -271,6 +297,12 @@ export function useListReorder(count, onMove) {
     if (!drag) return undefined
     if (drag.quiet) return { transition: 'none' }
     const slide = `transform ${SLIDE_MS}ms ${EASE}`
+    if (drag.rects) {
+      if (i === drag.from) return { transform: `translate(${drag.dx}px,${drag.dy}px)`, scale: '1.04', zIndex: 2, position: 'relative', transition: 'none' }
+      const step = drag.from < drag.to && i > drag.from && i <= drag.to ? -1 : drag.to < drag.from && i >= drag.to && i < drag.from ? 1 : 0
+      const a = drag.rects[i], b = drag.rects[i + step]
+      return { transform: a && b && step ? `translate(${b.left - a.left}px,${b.top - a.top}px)` : 'translateY(0)', transition: slide }
+    }
     if (i === drag.from) return { transform: `translateY(${drag.dy}px)`, scale: '1.02', zIndex: 2, position: 'relative', transition: 'none' }
     if (drag.from < drag.to && i > drag.from && i <= drag.to) return { transform: `translateY(${-drag.stride}px)`, transition: slide }
     if (drag.to < drag.from && i >= drag.to && i < drag.from) return { transform: `translateY(${drag.stride}px)`, transition: slide }

@@ -44,7 +44,7 @@ afterEach(() => { act(() => root.unmount()); host.remove() })
 describe('copying and pasting workouts', () => {
   it('has a small paste button beside Start, and nothing to copy', async () => {
     await show(<Home />)
-    const start = host.querySelector('.home-start')
+    const start = host.querySelector('.bare')
     expect([...start.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent)).toEqual(['Start an empty workout', 'Paste workout'])
     expect(button('Copy as text')).toBeUndefined()
   })
@@ -77,8 +77,8 @@ describe('copying and pasting workouts', () => {
     await click(button('Save as next workout'))
     expect(close).toHaveBeenCalled()
     await show(<Home />)
-    expect(host.querySelector('.today-row .ttl').textContent).toBe('Push')
-    await click(host.querySelector('.today-row'))
+    expect(host.querySelector('.todayhero b').textContent).toBe('Push')
+    await click(host.querySelector('.todayhero'))
     expect(m.started).toEqual([['r1']])
   })
 

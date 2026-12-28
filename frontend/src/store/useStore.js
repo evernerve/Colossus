@@ -355,10 +355,11 @@ export function freshState() {
   // The streak's freeze rule is asked once on Home (components/StreakRule.jsx), when Motivation is on. Only the ask is
   // set here, not a rule: a profile without S.streakRule counts as it always did (lib/streak-rule.js).
   s.streakRuleAsk = true
-  // Every exercise on one page, just names and set rows; ⋯ → Layout and Settings → Workout switch
-  // it. DEF stays on Cards for a profile saved before.
-  s.workoutView = 'compact'
+  // The set you are on in huge numbers (components/WorkoutHero.jsx); ⋯ → Layout and Settings →
+  // Workout switch to the table, the list or the cards. DEF stays on Cards for a profile saved before.
+  s.workoutView = 'colossus'
   s.onePage = true   // nothing to move over (toOnePage)
+  s.heroPage = true
   // Blue, in the phone's own light or dark. DEF stays on the old green and dark, so only a copy
   // made here gets these.
   s.accent = NEW_ACCENT
@@ -391,10 +392,19 @@ export function restartedState(cur) {
 // The mark is in the copy itself: on a phone, boot can put the saved file in place of the copy in
 // localStorage, and that one has to move too, once.
 function toOnePage(s) {
-  if (s.onePage) return s
+  if (s.onePage) return toHeroPage(s)
   s.onePage = true
   if (!s.workoutView || s.workoutView === 'cards') s.workoutView = 'compact'
   s.wc = { ...(s.wc || {}), exerciseChips: false, muscleMap: false }
+  return toHeroPage(s)
+}
+
+// The redesigned workout page is the default: a copy saved before it moves over once, whatever layout
+// it had. The table (Compact) and the others are one tap away in ⋯ → Layout, and choosing one sticks.
+function toHeroPage(s) {
+  if (s.heroPage) return s
+  s.heroPage = true
+  s.workoutView = 'colossus'
   return s
 }
 

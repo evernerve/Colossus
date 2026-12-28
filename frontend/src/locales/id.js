@@ -4006,6 +4006,8 @@ export default {
   "{0} of {1} modules on.": "{0} dari {1} modul aktif.",
   "{0} stops syncing while Health is off. Nothing is disconnected, and it catches up once Health is back.": "{0} berhenti menyinkronkan data selama fitur Kesehatan nonaktif. Tidak ada yang terputus, dan data akan diperbarui setelah fitur Kesehatan aktif kembali.",
   // --- filled in for v1.4.5: strings added since this pack was contributed ---
+  'Empty workout': 'Latihan kosong',
+  'Start with a bare bar': 'Mulai dengan bar kosong',
   'Not in "{0}": {1} more': 'Tidak ada di "{0}": {1} lagi',
   'Added before your work sets and left out of volume, records and progression. On an assistance machine each one has more help than the work set, stepping down toward it, and you can still change any of them mid-session.': 'Ditambahkan sebelum set utama dan tidak dihitung dalam volume, rekor, dan progresi. Di mesin assisted, tiap set mendapat bantuan lebih besar daripada set utama dan berkurang bertahap mendekatinya, dan kamu tetap bisa mengubahnya di tengah sesi.',
   'The Coach hit its AI provider’s limit. Try again later, or the instance owner needs to check the plan or key.': 'Pelatih AI mencapai batas kuota penyedia AI-nya. Coba lagi nanti, atau pemilik server perlu memeriksa paket langganan atau API key.',

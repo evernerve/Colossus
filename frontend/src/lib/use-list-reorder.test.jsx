@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { useListReorder, HOLD_MS } from './use-list-reorder.js'
+import { useListReorder, HOLD_MS, nearestSlot } from './use-list-reorder.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -63,5 +63,16 @@ describe('useListReorder with rows of every height', () => {
     at(rows[1], 'pointermove', 170 - 150)
     at(rows[1], 'pointerup', 170 - 150)
     expect(moves).toEqual([[1, 0]])
+  })
+})
+
+describe('tiles side by side', () => {
+  // two to a line, 100 wide with a gap of 10
+  const rects = [0, 1, 2, 3].map(i => ({ left: (i % 2) * 110, top: Math.floor(i / 2) * 110, width: 100, height: 100 }))
+  it('puts the held tile in the slot nearest to it, sideways and down', () => {
+    expect(nearestSlot(rects, 0, 10, 5)).toBe(0)
+    expect(nearestSlot(rects, 0, 90, 5)).toBe(1)
+    expect(nearestSlot(rects, 0, 5, 100)).toBe(2)
+    expect(nearestSlot(rects, 3, -100, -100)).toBe(0)
   })
 })

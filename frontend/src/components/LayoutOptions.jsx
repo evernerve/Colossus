@@ -18,7 +18,7 @@ export default function LayoutOptions({ workoutFirst = false }) {
     <Segmented className="seg-inline" value={look[k]} onChange={set(k)} options={options.map(([value, label]) => ({ value, label }))} /></Row>
   // The layout the preview shows is the one in use: the switch above it changes both.
   const now = S.active?.workoutView || S.workoutView
-  const view = ['list', 'compact'].includes(now) ? now : 'cards', dense = view === 'compact'
+  const view = ['list', 'compact', 'colossus'].includes(now) ? now : 'cards', dense = view === 'compact' || view === 'colossus'
   // Cards and List can play the whole animation over an exercise, which Compact cannot; the two still
   // sizes are the same in all three (lib/look.ts `pic`, with gifSize saying still or animation).
   const pic = dense || S.gifSize === 'mini' ? look.pic : S.gifSize === 'off' ? 'off' : 'full'
@@ -42,7 +42,7 @@ export default function LayoutOptions({ workoutFirst = false }) {
     <h2 className="sect-t">{t('Workout')}</h2>
     <div role="group" aria-label={t('Layout')} style={{ marginBottom: 10 }}>
       <Segmented value={view} onChange={v => update(s => { s.workoutView = v; if (s.active) delete s.active.workoutView })}
-        options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]} />
+        options={[{ value: 'colossus', label: 'Colossus' }, { value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]} />
     </div>
     <WorkoutPreview look={look} dense={dense} pic={pic} plain={dense || !workoutControls(S).steppers} /><Section>
     {sw('wkBoxes', 'layout', 'blue', t('Boxes around exercises'))}

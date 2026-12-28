@@ -2008,6 +2008,8 @@ export default {
   'A progress photo or a form-check video, kept with this workout.': 'Фото прогресса или видео для проверки техники, сохранённые вместе с этой тренировкой.',
   'Photo or video {0} of {1}': 'Фото или видео {0} из {1}',
   'Remove this photo or video?': 'Удалить это фото или видео?',
+  'Empty workout': 'Пустая тренировка',
+  'Start with a bare bar': 'Начать с пустого грифа',
   'Close': 'Закрыть',
   'Previous': 'Назад',
   'The server has 1 workout that is not in this backup, logged since it was made or on another device. Replacing deletes it.': 'На сервере есть 1 тренировка, которой нет в этой копии: записана позже или на другом устройстве. Замена её удалит.',

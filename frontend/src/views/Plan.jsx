@@ -16,7 +16,9 @@ import { Button, Row, Section, Segmented } from '../components/ui.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { copyRoutine, deleteRoutine, restoreRoutine, routineSnapshot } from '../lib/routines.ts'
 import { previewSheet, startPickerSheet } from '../components/StartSheets.jsx'
-import MiniBodyMap from '../components/MiniBodyMap.jsx'
+import MiniBodyMap, { BodyPicture } from '../components/MiniBodyMap.jsx'
+import { zoneOf } from '../lib/body-zone.ts'
+import { loadOfRoutine } from '../lib/muscles.ts'
 import { workoutControls } from '../lib/workout-controls.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { useListReorder, moved } from '../lib/use-list-reorder.js'
@@ -164,12 +166,22 @@ export function PlanMenuButton() {
   </>
 }
 
+/** What routines train, as a picture: the body from its busier side, as close as the work allows, or
+ *  the routine's own icon while it has nothing in it. */
+export function RoutinePicture({ routines, body, glyph, height = 170 }) {
+  const load = loadOfRoutine({ ex: routines.flatMap(r => r?.ex || []) })
+  const any = Object.values(load).some(v => v > 0)
+  return <span className={'rpic z-' + (any ? zoneOf(load) : 'none')} aria-hidden="true">
+    {any ? <BodyPicture load={load} body={body} height={height} zone="auto" side="auto" /> : <Icon name={glyphOf(glyph)} />}
+  </span>
+}
+
 /** Every routine, in its folders: the Workout tab's list. */
-export function RoutineList() {
+export function RoutineList({ without = null }) {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  return <Routines S={S} update={update} nav={nav} />
+  return <Routines S={S} update={update} nav={nav} without={without} />
 }
 
 export default function Plan() {
@@ -462,7 +474,9 @@ function EditRoutines({ list, update, sub, remove, folder }) {
     </div>)}</div>
 }
 
-function Routines({ S, update, nav }) {
+// The Workout tab shows each routine as a picture of what it trains, two to a row. `without`: today's
+// one, which already stands above them as the big card; Edit lists them all, and is where they move.
+function Routines({ S, update, nav, without }) {
   const [edit, setEdit] = useState(false)
   const [flash, setFlash] = useState(null)
   // Which folders are open on this device (lib/routine-folders.js), keyed by lower-case name.
@@ -470,6 +484,7 @@ function Routines({ S, update, nav }) {
   const toggleFolder = (f, open) => { setFolderOpen(f, open); setOpenFolders(o => ({ ...o, [f.toLowerCase()]: open })) }
   const swipe = workoutControls(S).swipeSets
   const routines = S.routines
+  const shown = routines.filter(r => r.id !== without)
   // The order of this list is the order of `S.routines`, and every other screen reads the same
   // array (the Start screen, the day sheets, the routine pickers), so moving a routine here moves
   // it everywhere (#142). A hold moves one, in Edit too (EditRoutines, HeldRoutines).
@@ -525,17 +540,16 @@ function Routines({ S, update, nav }) {
         })
         // Starred routines first, under Favourites (#327, lib/routine-favs.js): out of their
         // folder while starred, so each routine shows once. Edit still orders S.routines itself.
-        : [...(routines.some(isFavRoutine) ? [{ folder: '', fav: true, routines: routines.filter(isFavRoutine) }] : []),
-          ...groupRoutines(routines.filter(r => !isFavRoutine(r)))].map(g => {
+        : [...(routines.some(isFavRoutine) ? [{ folder: '', fav: true, routines: shown.filter(isFavRoutine) }] : []),
+          ...groupRoutines(shown.filter(r => !isFavRoutine(r)))].map(g => {
           if (!g.routines.length) return null
           const open = !g.folder || (openFolders[g.folder.toLowerCase()] ?? folderOpen(g.folder))
-          const list = open && <HeldRoutines key={'l' + (g.fav ? '*' : g.folder)} list={g.routines} update={update} className="list routine-list plan-routines"
+          const list = open && <HeldRoutines key={'l' + (g.fav ? '*' : g.folder)} list={g.routines} update={update} className="list routine-list plan-routines tiles2"
             data={{ 'data-folder': g.folder || undefined, 'data-favs': g.fav || undefined }}>{(r, canSwipe) => {
-          const row = <div className="item plan-routine" {...tappable(() => previewSheet([r.id]))}>
-            <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
+          const row = <div className="item plan-routine rtile" {...tappable(() => previewSheet([r.id]))}>
+            <RoutinePicture routines={[r]} body={S.body} glyph={r.emoji} />
             <div className="grow"><div className="tt">{isFavRoutine(r) && <Icon name="starFill" className="fav-star" />}{r.name}</div><div className="ss">{sub(r)}</div></div>
-            <MiniBodyMap routines={[r]} body={S.body} />
-            <Icon name="chevronRight" className="chev" /></div>
+          </div>
           // Swipe (v1.3.11, Settings → Swipe actions): toward the start deletes with an Undo,
           // toward the end duplicates. Edit's minus and the routine's own page stay the way in
           // for a keyboard and a screen reader.

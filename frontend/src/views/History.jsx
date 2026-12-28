@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { t, tn } from '../lib/i18n.js'
-import { DayNoteRow, workoutDetailSheet, workoutOptionsSheet, logPastWorkoutSheet, calendarSheet, menuSheet } from '../sheets.jsx'
+import { DayNoteRow, workoutDetailSheet, workoutOptionsSheet, logPastWorkoutSheet, calendarSheet, menuSheet, MonthCalendar } from '../sheets.jsx'
 import { Button } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -45,6 +45,8 @@ export default function History() {
   const first = rows.find(r => r.w)?.w
   const [shown, setShown] = useState(() => Math.max(HISTORY_PAGE, grownTo))
   const end = useRef(null)
+  // A month's title unfolds its calendar; closed until asked for.
+  const [cal, setCal] = useState(null)
   const more = rows.length > shown
   useEffect(() => { grownTo = Math.max(grownTo, shown) }, [shown])
   useEffect(() => {
@@ -71,12 +73,13 @@ export default function History() {
       <div><h1>{t('History')}</h1><div className="sub">{tn('{0} workout', '{0} workouts', S.workouts.length)}</div></div>
       <div className="row" style={{ gap: 8 }}>
         <button className="iconbtn" onClick={() => calendarSheet()} aria-label={t('Calendar')} title={t('Calendar')}><Icon name="calendar" /></button>
+        {rows.length > 0 && <button className="iconbtn" data-tour="history-add" onClick={logPastWorkoutSheet} aria-label={t('Log a past workout')} title={t('Log a past workout')}><Icon name="plus" /></button>}
         <button className="iconbtn" onClick={openMenu} aria-label={t('More')} title={t('More')}><Icon name="more" /></button>
       </div>
     </div>
-    {rows.length > 0 && <Button icon="plus" data-tour="history-add" onClick={logPastWorkoutSheet} style={{ marginBottom: 12 }}>{t('Log a past workout')}</Button>}
     {rows.length ? <>{byMonth(more ? rows.slice(0, shown) : rows).map(g => <section key={g.month} className="hmonth">
-      <div className="hmonth-h"><h2>{monthName(g.month)}</h2>{perMonth.get(g.month) > 0 && <span>{tn('{0} workout', '{0} workouts', perMonth.get(g.month))}</span>}</div>
+      <div className="hmonth-h"><h2><button type="button" className="hmonth-t" aria-expanded={cal === g.month} onClick={() => setCal(cal === g.month ? null : g.month)}>{monthName(g.month)}<Icon name="chevronDown" /></button></h2>{perMonth.get(g.month) > 0 && <span>{tn('{0} workout', '{0} workouts', perMonth.get(g.month))}</span>}</div>
+      {cal === g.month && <div className="card hmonth-cal"><MonthCalendar month={g.month} /></div>}
       <div className="list">{g.rows.map(r => r.w
         ? <HistoryCard key={r.w.id} w={r.w} tour={r.w === first ? 'history-row' : undefined} onOpen={workoutDetailSheet} onMenu={openCardMenu} />
         : r.rec ? <RecoveryRow key={'rec-' + r.rec.id} r={r.rec} />

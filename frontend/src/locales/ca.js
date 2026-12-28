@@ -442,6 +442,8 @@ export default {
   "This account has been disabled.": "Aquest compte s'ha desactivat.",
   "The server is busy. Try again in a moment.": "El servidor està ocupat. Torna-ho a provar d'aquí a un moment.",
   // --- more passkeys, one-time codes for another device (#95) ---
+  'Empty workout': 'Entrenament buit',
+  'Start with a bare bar': 'Comença amb la barra buida',
   '1 passkey': '1 clau d\'accés',
   'A one-time code lets your phone or another computer sign in with a passkey of its own.': 'Un codi d\'un sol ús permet que el teu telèfon o un altre ordinador iniciï la sessió amb una clau d\'accés pròpia.',
   'Add a passkey': 'Afegeix una clau d\'accés',

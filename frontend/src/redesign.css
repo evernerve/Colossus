@@ -1,0 +1,454 @@
+/* ============================================================================
+   Colossus: the look of 2026
+   ----------------------------------------------------------------------------
+   Loaded after index.css. It gives the app its type, colours, shapes and glass; index.css keeps
+   the layout, the states and the options (themes, corners, boxes, spacing), which all still work
+   because this sheet sets the same tokens and the options' own selectors weigh more.
+
+   - Huge, tight numbers and plain words. Inter, bundled, so every phone shows the same.
+   - The page is lit from above by the accent. Cards sit on it without outlines.
+   - The main action is a pill in the colour of the text; the accent means "now" and "next",
+     green means done, gold means a record.
+   - Glass (blur, a lit rim, the page bending at the edge) only on what floats: the tab bar, the bar
+     of a running workout and the timer. lib/glass.ts adds the bend where the browser can draw it.
+   ========================================================================== */
+@font-face{font-family:Inter;src:url('./assets/fonts/Inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+
+:root{
+  --bg:#04060a; --bg-el:#0b0f16; --surface:#10151d; --surface-2:#1a212b; --surface-3:#27303c;
+  --surface-raised:#1a212b; --raised-line:rgba(245,244,239,.08);
+  --label:#f5f4ef; --label-3:rgba(245,244,239,.34); --label-4:rgba(245,244,239,.2);
+  --sep:rgba(245,244,239,.1); --sep-op:rgba(245,244,239,.08); --hair:1px;
+  --r-sm:14px; --r:18px; --r-lg:24px; --r-xl:34px; --r-card:26px; --pad:20px;
+  --icon-stroke:1.9;
+  --fs-large:2.25rem;
+  /* the voice of the page: titles, big figures, buttons */
+  --w-title:740; --w-strong:650;
+  --ls-large:-.045em; --ls-title:-.032em; --ls-body:-.011em; --ls-small:-.006em;
+  /* the main button and what is chosen: the text's own colour */
+  --pri:var(--label); --on-pri:#0a0e14;
+  --fill:rgba(245,244,239,.075); --fill-2:rgba(245,244,239,.13);
+  --glow:50%;
+  --gold:#ffc93c; --gold-txt:#ffd25e; --on-gold:#241a00; --win:#30d158; --win-txt:#3ddc68; --on-win:#04130a;
+  /* what a set is: warm-up, drop set, to failure */
+  --set-w:#ff9d42; --set-d:#c08cff; --set-f:#ff5d55;
+  --tabs-h:64px; --tabs-gap:12px;
+}
+:root[data-theme="light"]{
+  --bg:#f3f3ef; --bg-el:#fafaf7; --surface:#ffffff; --surface-2:#eceeed; --surface-3:#dfe2e3;
+  --surface-raised:#ffffff; --raised-line:rgba(13,19,27,.08);
+  --label:#0d131b; --label-3:rgba(13,19,27,.34); --label-4:rgba(13,19,27,.2);
+  --sep:rgba(13,19,27,.1); --sep-op:rgba(13,19,27,.09);
+  --on-pri:#f5f4ef; --fill:rgba(13,19,27,.055); --fill-2:rgba(13,19,27,.1); --glow:28%;
+  --gold-txt:#8a6000; --win-txt:#14753a;
+  --set-w:#b04d00; --set-d:#7a3fd0; --set-f:#c9231c;
+}
+@media (prefers-contrast:no-preference){
+  :root{--label-2:rgba(245,244,239,.68);--label-dim:rgba(245,244,239,.58)}
+  :root[data-theme="light"]{--label-2:rgba(13,19,27,.7);--label-dim:var(--label-2)}
+}
+
+/* ------------------------------------------------------------- the page -- */
+body{background:none;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;font-optical-sizing:auto}
+#root::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:none;
+  background:radial-gradient(120% 46% at 50% -4%,color-mix(in srgb,var(--acc) var(--glow),transparent),transparent 100%)}
+/* The light has no hard edge under the clock: what scrolls up fades into the page's top instead. */
+body::before{background:var(--bg);background:linear-gradient(color-mix(in srgb,var(--acc) var(--glow),var(--bg)),transparent);opacity:calc(min(1,var(--sat-on,1)));-webkit-backdrop-filter:none;backdrop-filter:none;height:var(--sat)}
+#app{padding-bottom:calc(var(--tabs-h) + var(--tabs-gap) + 34px + var(--resume-h) + var(--sab))}
+body.resting #app{padding-bottom:calc(var(--tabs-h) + var(--tabs-gap) + 112px + var(--resume-h) + var(--sab))}
+
+.hdr h1,:root:not([data-title]) .tab-hdr h1{font-size:var(--fs-large);font-weight:var(--w-title);letter-spacing:var(--ls-large);line-height:1.04;text-wrap:balance}
+.hdr .sub{font-size:var(--fs-body);letter-spacing:var(--ls-body);margin-top:6px}
+.plan-sec-h h2,.home-sec,.stats-sect-h,.hmonth-h h2,.pp-month .sec,.t-title2{font-size:var(--fs-title2);font-weight:700;letter-spacing:-.034em}
+.card .big{font-size:2.25rem;font-weight:var(--w-title);letter-spacing:-.05em;line-height:1.02}
+.card h2{font-size:var(--fs-subhead)}
+.card-head-title{font-weight:var(--w-strong);letter-spacing:-.022em}
+b,strong{font-weight:var(--w-strong)}
+.lrow,.sect-b>*{--rail:16px}
+.lrow{padding-inline:16px;min-height:54px}
+.lrow+.lrow::before{inset-inline-start:16px}
+.lrow-i{width:32px;height:32px;border-radius:11px}
+.sect-t{padding-inline:6px}
+.ss-card{border-radius:var(--r-card)}
+
+/* ------------------------------------------------------------- controls -- */
+.btn{border-radius:99px;font-weight:var(--w-strong);letter-spacing:-.02em;background:var(--fill-2)}
+.btn.primary{background:var(--pri);color:var(--on-pri)}
+.btn.primary:active{background:var(--label-2);background:color-mix(in srgb,var(--pri) 84%,var(--bg))}
+.btn.tinted{background:var(--fill);color:var(--acc-ink)}
+.btn.ghost,.btn.plain{background:none;font-weight:550}
+.btn.danger{background:var(--fill-2);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.btn.sm{border-radius:99px;padding:9px 16px}
+.btn.xs{border-radius:99px;padding:6px 12px}
+.iconbtn{background:var(--fill-2);width:40px;height:40px}
+/* The round buttons at the top of a page, and only those, wear the glass's lit rim. They scroll with
+   the page, so there is nothing under them to blur. */
+.hdr .iconbtn,.page-top .iconbtn:not(.bare){width:46px;height:46px;font-size:1.3125rem}
+.hdr .iconbtn,.resume-bar,#tabbar,.glass{box-shadow:var(--rim),0 8px 24px rgba(0,0,0,.2)}
+:root{--rim:inset 0 0 0 .7px rgba(255,255,255,.14),inset 1px 1.3px 1px -.4px rgba(255,255,255,.55),inset -1px -1.3px 1px -.4px rgba(255,255,255,.26)}
+:root[data-theme="light"]{--rim:inset 0 0 0 .7px rgba(13,19,27,.09),inset 1px 1.5px 1px -.4px #fff,inset -1px -1.3px 1px -.4px #fff}
+.hdr .iconbtn{background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04) 46%,rgba(255,255,255,.08)),var(--fill)}
+:root[data-theme="light"] .hdr .iconbtn{background:linear-gradient(160deg,#fff,rgba(255,255,255,.4) 46%,rgba(255,255,255,.75))}
+.iconbtn.bare,.whdr-bar .iconbtn.bare{background:none;box-shadow:none}
+
+.chip{padding:9px 16px;font-size:var(--fs-subhead);font-weight:550;letter-spacing:-.014em;background:var(--fill)}
+.chip.on{background:var(--pri);color:var(--on-pri);font-weight:620}
+.chip.on .dim{color:color-mix(in srgb,var(--on-pri) 66%,transparent)}
+.chip.on .icn{color:inherit}
+.tag{border-radius:99px;padding:4px 10px;font-weight:550}
+
+.seg,:root[data-theme="light"] .seg,:root:not([data-theme="light"]) .seg{background:var(--fill);border-radius:99px;padding:4px}
+.seg-sel,:root[data-theme="light"] .seg-sel,:root:not([data-theme="light"]) .seg-sel{top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px)/var(--n));border-radius:99px;background:var(--fill-2);box-shadow:none}
+.seg button{min-height:40px;font-size:var(--fs-subhead);font-weight:620}
+.seg button:not(.on){font-weight:550}
+.seg-inline button{min-height:32px}
+.seg.seg-scroll>button.on,:root[data-theme="light"] .seg.seg-scroll>button.on,:root:not([data-theme="light"]) .seg.seg-scroll>button.on{border-radius:99px;background:var(--fill-2);box-shadow:none}
+
+.field,.input,.search .input,:root[data-theme="light"] .search .input,.searchf .field,:root[data-theme="light"] .searchf .field{border-radius:var(--r);background-color:var(--fill-2)}
+.search .input{border-radius:99px;min-height:52px;padding-inline-start:46px;font-size:var(--fs-body)}
+.search>svg{inset-inline-start:18px;width:19px;height:19px;stroke:var(--label-2)}
+.stp{border-radius:99px;background:var(--fill-2)}
+.chk.on,.ck.on{background:var(--win);color:var(--on-win)}
+.ck.on svg{stroke:var(--on-win)}
+.chk .icn{--icon-stroke:3}
+
+/* --------------------------------------------------------------- lists -- */
+.item{padding:12px 14px;gap:14px}
+.item .tt{font-size:var(--fs-body);font-weight:620;letter-spacing:-.02em}
+.thumb{border-radius:17px}
+.item .thumb{width:58px;height:58px}
+
+/* -------------------------------------------------- what floats: glass -- */
+#tabbar{
+  inset-inline:var(--tabs-gap);bottom:calc(var(--sab) + var(--tabs-gap));height:var(--tabs-h);padding:6px;align-items:stretch;
+  border:0;border-radius:calc(var(--tabs-h)/2);
+  background:var(--surface-2);
+  background:linear-gradient(170deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 50%,rgba(255,255,255,.06)),color-mix(in srgb,var(--surface) 62%,transparent);
+  -webkit-backdrop-filter:blur(9px) saturate(1.7);backdrop-filter:var(--lens-tabs,blur(9px)) saturate(1.7);
+  max-width:520px;margin-inline:auto;
+}
+:root[data-theme="light"] #tabbar,:root[data-theme="light"][data-skin] #tabbar{background:var(--surface);background:linear-gradient(170deg,rgba(255,255,255,.66),rgba(255,255,255,.26)),color-mix(in srgb,var(--surface) 48%,transparent)}
+#tabbar button{position:relative;justify-content:center;padding:0;gap:2px;color:var(--label);opacity:.82;font-weight:550;border-radius:26px}
+#tabbar button.on{color:var(--label);opacity:1;font-weight:650}
+#tabbar button.on .icn{--icon-stroke:2.2}
+#tabbar button .icn{font-size:1.4375rem;--icon-stroke:1.9}
+/* The bubble under the tab you are on slides over to the next one. */
+#tabbar::before{content:'';position:absolute;top:6px;bottom:6px;inset-inline-start:6px;width:calc((100% - 12px)/5);border-radius:26px;background:var(--fill-2);
+  box-shadow:inset 1px 1px 1px -.4px rgba(255,255,255,.42),inset -1px -1px 1px -.4px rgba(255,255,255,.18);
+  transform:translateX(calc(100%*var(--tab,0)));transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+[dir="rtl"] #tabbar::before{transform:translateX(calc(-100%*var(--tab,0)))}
+#tabbar:has(button:nth-of-type(2).on){--tab:1}#tabbar:has(button:nth-of-type(3).on){--tab:2}#tabbar:has(button:nth-of-type(4).on){--tab:3}#tabbar:has(button:nth-of-type(5).on){--tab:4}
+#tabbar:not(:has(button.on))::before{opacity:0}
+/* The page fades out under the bar, so the words on the glass stay words. */
+body:not(.no-tabbar):has(#tabbar)::after{content:'';position:fixed;inset:auto 0 0;height:calc(var(--sab) + 92px);z-index:48;pointer-events:none;background:none;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 82%,transparent))}
+
+body.has-resume{--resume-h:70px}
+.resume-bar{
+  inset-inline:var(--tabs-gap);bottom:calc(var(--sab) + var(--tabs-gap) + var(--tabs-h) + 10px);height:58px;border:0;border-radius:29px;
+  flex-direction:row;justify-content:flex-start;gap:12px;padding:0 8px 0 20px;text-align:start;max-width:520px;margin-inline:auto;
+  background:var(--surface-2);
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 46%,rgba(255,255,255,.07)),color-mix(in srgb,var(--surface) 62%,transparent);
+  -webkit-backdrop-filter:blur(9px) saturate(1.7);backdrop-filter:var(--lens-resume,blur(9px)) saturate(1.7);
+}
+:root[data-theme="light"] .resume-bar{background:var(--surface);background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.3)),color-mix(in srgb,var(--surface) 48%,transparent)}
+
+#toast{border-radius:26px}
+/* What sits over the tabs moves up with them. */
+#timer{border-radius:30px;background:var(--surface-raised);bottom:calc(var(--sab) + var(--tabs-gap) + var(--tabs-h) + 10px + var(--resume-h));inset-inline:var(--tabs-gap);max-width:520px;margin-inline:auto}
+body.no-tabbar #timer{border-radius:30px 30px 0 0;inset-inline:0;bottom:0}
+/* The resume bar says the rest itself. */
+body.has-resume #timer.rest:not(.auto){display:none}
+.resume-bar .grow{flex:1;font-weight:650;letter-spacing:-.02em;font-size:var(--fs-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.resume-bar .resume-t{font-size:1.3125rem;font-weight:720;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--label);padding-inline-end:14px}
+.resume-rest{position:relative;flex:none;height:42px;min-width:92px;border-radius:21px;overflow:hidden;background:var(--fill-2);color:var(--label);font-weight:700;font-variant-numeric:tabular-nums;display:grid;place-items:center;padding:0 14px}
+.resume-rest>i{position:absolute;inset:0;background:var(--acc);background:color-mix(in srgb,var(--acc) 82%,#000);transform-origin:left;transition:transform 1s linear}
+.resume-rest>span{position:relative;display:flex;align-items:center;gap:6px}
+.resume-rest:not(.ready)>span{color:#fff}
+:root[data-theme="light"] .resume-rest>i{background:var(--acc);background:color-mix(in srgb,var(--acc) 80%,#000)}
+
+/* ------------------------------------------------- the running workout -- */
+/* The clock and the sets, in one capsule of glass between the round buttons. */
+.whdr.stick{padding-bottom:4px;margin-bottom:0}
+.whdr.stick,.whdr.stick:has(~ .workout-list.dense){background:var(--bg);background:linear-gradient(color-mix(in srgb,var(--acc) var(--glow),var(--bg)),color-mix(in srgb,var(--acc) calc(var(--glow)*.62),var(--bg)) 72%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none}
+.hdr.whdr-bar{margin:0 0 10px;gap:8px}
+.whdr-bar .iconbtn{width:46px;height:46px;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04) 46%,rgba(255,255,255,.08)),var(--fill)}
+.whdr-name{font-size:var(--fs-footnote);font-weight:600;color:var(--label-2)}
+.whdr-mid .sub{font-size:var(--fs-footnote);color:var(--label-2);margin-top:0;display:block;white-space:nowrap;text-overflow:ellipsis}
+.whdr-time{font-size:1.3125rem;font-weight:720;letter-spacing:-.04em;color:var(--label)}
+.btn.pill.whdr-finish{height:46px;padding:0 17px;border-radius:23px}
+body:has(.restwater.on) .whdr.one.stick{background:none}
+.whdr.one .whdr-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.whdr.one .whdr-mid{height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+.whdr.one .whdr-finish{color:var(--label)}
+.whdr.one .iconbtn,.whdr.one .whdr-mid,.whdr.one .whdr-finish,.glass{
+  background:var(--surface-2);
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 46%,rgba(255,255,255,.07)),color-mix(in srgb,var(--surface) 46%,transparent);
+  -webkit-backdrop-filter:blur(9px) saturate(1.7);backdrop-filter:blur(9px) saturate(1.7);box-shadow:var(--rim),0 8px 24px rgba(0,0,0,.2)}
+:root[data-theme="light"] :is(.whdr.one .iconbtn,.whdr.one .whdr-mid,.whdr.one .whdr-finish,.glass){background:var(--surface);background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.3)),color-mix(in srgb,var(--surface) 42%,transparent)}
+.wsegs{display:flex;gap:4px;padding-bottom:10px}
+.wsegs button{flex:1 1 0;min-width:0;height:22px;margin:-8px 0;padding:0;border:0;background:none;position:relative;cursor:pointer}
+.wsegs i{position:absolute;inset:9px 0;border-radius:2px;background:var(--fill-2);overflow:hidden}
+.wsegs .on i{background:var(--label-3)}
+.wsegs i::after{content:'';position:absolute;inset:0;background:var(--win);transform-origin:left;transform:scaleX(var(--f));transition:transform .5s}
+[dir="rtl"] .wsegs i::after{transform-origin:right}
+
+.hero{padding-top:8px}
+.hero-h{display:flex;align-items:flex-start;gap:8px;min-height:74px}
+.hero-h>:not(.iconbtn){flex:1;min-width:0}
+.hero .hero-h h2{font-size:2.0625rem;line-height:1.04;font-weight:var(--w-title);letter-spacing:-.045em;text-wrap:balance;margin:0}
+.hero-h .exname{font:inherit;letter-spacing:inherit;color:inherit;text-align:start;background:none;border:0;padding:0}
+.hero-h .iconbtn{flex:none;width:46px;height:46px;font-size:1.3125rem}
+.hero .hero-s{display:flex;flex-wrap:wrap;gap:0 10px;margin-top:10px;color:var(--label-2);font-size:var(--fs-body)}
+.hero-s button.n{all:unset;cursor:pointer;line-height:inherit;color:var(--label);font-weight:600}
+.hero-s button.n:focus-visible{outline:2px solid var(--acc-ink);outline-offset:3px;border-radius:6px}
+.hero-over{display:flex;align-items:center;gap:6px;color:var(--acc-ink);font-weight:650;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.hero-g{height:122px;margin:6px calc(var(--pad)*-1) 0;position:relative;overflow:hidden;display:flex;justify-content:center}
+.hero-g .gear{width:100%;height:122px}
+.gear-acc stop{stop-color:var(--acc)}.gear-acc stop:nth-child(1){stop-color:var(--acc);stop-color:color-mix(in srgb,var(--acc) 50%,#fff)}.gear-acc stop:nth-child(3){stop-color:var(--acc);stop-color:color-mix(in srgb,var(--acc) 72%,#000)}.gear-acc stop:nth-child(4){stop-color:var(--acc);stop-color:color-mix(in srgb,var(--acc) 40%,#000)}
+.hero-g .bodymap{margin-top:-30px;height:300px;-webkit-mask:linear-gradient(#000 34%,transparent 50%);mask:linear-gradient(#000 34%,transparent 50%)}
+.hero-l{text-align:center;color:var(--label-2);margin-top:8px;min-height:1.35em}
+.hero-ns{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;margin-top:6px}
+.hero-ns.n1{grid-template-columns:minmax(0,190px);justify-content:center}
+.stp.hero-n{display:grid;grid-template-columns:1fr 1fr;background:none;border:0;border-radius:0;box-shadow:none;height:auto;min-width:0;overflow:visible}
+.hero-n .val{grid-column:1/-1;grid-row:1;display:flex;align-items:flex-end;min-width:0;height:min(5.25rem,22vw)}
+.hero-n .val .num{display:block;width:100%;height:auto;min-height:0;padding:0;background:none;border:0;text-align:center;color:var(--label);font-weight:var(--w-title);font-size:min(5.25rem,22vw);line-height:.98;letter-spacing:-.062em;font-variant-numeric:tabular-nums}
+.hero-n.long .val .num{font-size:min(4.75rem,19vw)}.hero-n.longer .val .num{font-size:min(4rem,16vw)}
+.hero-n .val .num[data-fresh]{background:var(--fill-2);background:color-mix(in srgb,var(--acc) 24%,transparent);border-radius:18px;caret-color:transparent}
+.hero-u{grid-column:1/-1;grid-row:2;text-align:center;font-size:var(--fs-footnote);color:var(--label-2);margin:2px 0 8px}
+.stp.hero-n>button{grid-row:3;height:50px;width:auto;background:var(--fill-2);border-radius:0;display:grid;place-items:center;font-size:1.25rem;color:var(--label)}
+.stp.hero-n>button:first-child{border-start-start-radius:25px;border-end-start-radius:25px}
+.stp.hero-n>button:last-child{border-start-end-radius:25px;border-end-end-radius:25px}
+.stp.hero-n>button:active{background:var(--fill)}
+.hero .setrec-hint{text-wrap:balance;justify-content:center;margin-top:8px}
+.hero .exnote{margin-bottom:8px}
+
+/* its rows: the numbers as words, one line per set */
+.wk-one .card.wk-sets{background:none;border:0;box-shadow:none;padding:0;margin-top:18px!important}
+:root #app .workout-list.dense .swfront{background:none}
+.workout-swipe-card{background:none}
+:root #app .workout-list.dense .swrow:is(.dragging,.go-del,.go-cp) .swfront{background:var(--bg)}
+.dense .swrow:not(.dragging,.go-del,.go-cp) .swpane{visibility:hidden}
+.wk-one .setrow .stp{background:none;border:0}
+.wk-one .setrow.at .stp{background:var(--fill)}
+.wk-one .setrow .stp .num{font-size:1.1875rem;font-weight:620;letter-spacing:-.025em}
+.wk-one .setrow:not(.done):not(.at) .stp .num{color:var(--label-2)}
+.wk-one .setrow{border-radius:16px;min-height:46px}
+
+/* what a set is, in the place of its number (every layout) */
+:is(.setrow,.setrow-side)>.n{background:none!important;font-size:1.0625rem;font-weight:620;color:var(--label-2)}
+:is(.setrow,.setrow-side):not(.done)>.n,.setrow.done>.n,.setrow-side.done>.n{box-shadow:none;border:0}
+.n.is-w,.n.is-d,.n.is-f,.hero-s button.n:is(.is-w,.is-d,.is-f){font-weight:780}
+:is(.setrow,.setrow-side)>.n:is(.is-w,.is-d,.is-f){font-size:1.4375rem;font-weight:780;letter-spacing:-.03em;opacity:1}
+:is(.setrow,.setrow-side,.hero-s) .n.is-w{color:var(--set-w)!important}
+:is(.setrow,.setrow-side,.hero-s) .n.is-d,.dense .subrow .dmark{color:var(--set-d)!important}
+:is(.setrow,.setrow-side,.hero-s) .n.is-f{color:var(--set-f)!important}
+.dense .subrow .dmark{background:none;font-size:1.0625rem;font-weight:780}
+.setrow.at>.n:not(.is-w,.is-d,.is-f){color:var(--acc-ink)}
+/* a record is gold, everything else done is green */
+.setrow.rec,.setrow-side.rec{background:var(--fill)!important;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 22%,transparent))!important}
+:root .wk-sets.wk-sets :is(.setrow,.setrow-side).rec .chk.on{background:var(--gold);color:var(--on-gold)}
+.setrec{color:var(--gold-txt);font-weight:550}
+.setrec b{color:inherit}
+.setrest-idle{color:var(--label-2)}
+.setrest-idle::before,.setrest-idle::after{height:1px;background:var(--sep);opacity:1}
+.setrest{height:32px;border-radius:16px;background:var(--fill-2);font-weight:700}
+.dense .wk-add{background:var(--fill);border-radius:99px;min-height:46px}
+
+.upnext{margin-top:26px}
+.upnext-r{display:flex;align-items:center;gap:14px;width:100%;min-height:70px;padding:0;border:0;border-top:1px solid var(--sep);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.home-sec+.upnext-r{border-top:0}
+.upnext-r b{display:block;font-size:var(--fs-body);font-weight:620;letter-spacing:-.02em}
+.upnext-ok{color:var(--win-txt);font-size:1.375rem;--icon-stroke:2.6}
+.ss-hd.one{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.chips.one-tabs{margin-bottom:6px}
+
+/* the rest: one clock, and the page that drains with it */
+.resthero{text-align:center;padding-top:26px;font-variant-numeric:tabular-nums}
+.resthero-w{display:flex;justify-content:center;align-items:center;gap:8px;font-size:var(--fs-body);font-weight:650;color:var(--win-txt)}
+.resthero-w.gold{color:var(--gold-txt)}
+.resthero-t{display:block;width:100%;background:none;border:0;padding:0;margin-top:30px;color:var(--label);font:inherit;font-size:min(9.25rem,38vw);line-height:.92;font-weight:var(--w-title);letter-spacing:-.07em;font-variant-numeric:tabular-nums;cursor:pointer}
+.resthero-n{margin:16px 0 34px;font-size:var(--fs-body);color:var(--label-2)}
+.resthero-n b{color:var(--label);font-weight:620}
+.restwater{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s;overflow:hidden}
+.restwater.on{opacity:1}
+.restwater i{position:absolute;inset:0;transform-origin:bottom;transition:transform 1s linear;background:var(--surface-2);background:linear-gradient(color-mix(in srgb,var(--acc) 52%,var(--bg)),color-mix(in srgb,var(--acc) 20%,var(--bg)))}
+
+.wk-dock{position:fixed;z-index:46;inset:auto 0 0;padding:26px var(--pad) calc(var(--sab) + 18px);display:flex;gap:10px;align-items:center;background:linear-gradient(transparent,var(--bg) 34%);pointer-events:none}
+.wk-dock>*{pointer-events:auto;max-width:560px}
+.wk-dock:not(.rest){justify-content:center}
+.wk-dock.rest{background:none;background:linear-gradient(transparent,color-mix(in srgb,var(--acc) 21%,var(--bg)) 40%)}
+.wk-dock .go{flex:1;height:66px;border:0;border-radius:33px;background:var(--pri);color:var(--on-pri);font:inherit;font-size:1.1875rem;font-weight:680;letter-spacing:-.025em;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:scale .14s}
+.wk-dock .go.win{background:var(--win);color:var(--on-win)}
+.wk-dock .go:active,.wk-dock .round:active{scale:.97}
+.wk-dock .round{width:64px;height:64px;border-radius:50%;border:0;flex:none;color:var(--label);font:inherit;font-weight:620;font-size:1.0625rem;display:grid;place-items:center;cursor:pointer}
+@media (max-width:385px){.wk-dock.rest{gap:7px}.wk-dock .round{width:58px;height:58px}}
+/* The page's own dock stands in for the rest bar. The bar comes back for a hold and for a chain of holds. */
+body:has(.wk-dock) #timer.rest{display:none}
+body:has(.wk-dock) #app,body.resting:has(.wk-dock) #app{padding-bottom:calc(var(--sab) + 130px)}
+
+/* ---------------------------------------------------- the Workout tab -- */
+.unfold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .36s cubic-bezier(.3,.7,0,1)}
+.unfold.open{grid-template-rows:1fr}
+.unfold>div{overflow:hidden;visibility:hidden;transition:visibility .36s}
+.unfold.open>div{visibility:visible}
+.wday .num{font-weight:600}
+.home .prog-chip{margin-bottom:12px}
+.bare{position:relative;height:112px;border-radius:28px;overflow:hidden;isolation:isolate;margin-bottom:12px;background:var(--surface);background:linear-gradient(100deg,var(--surface) 30%,color-mix(in srgb,var(--acc) 16%,var(--surface)))}
+[dir="rtl"] .bare{background:var(--surface);background:linear-gradient(-100deg,var(--surface) 30%,color-mix(in srgb,var(--acc) 16%,var(--surface)))}
+.bare .barebar{position:absolute;inset:0;width:100%;height:112px;z-index:-1}
+[dir="rtl"] .bare .barebar{transform:scaleX(-1)}
+.bare-go{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-between;padding:14px 14px 0 18px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.bare-go b{display:block;font-size:var(--fs-title2);font-weight:700;letter-spacing:-.034em;line-height:1.2;margin-top:3px}
+.bare-go small{font-size:var(--fs-subhead);color:var(--label-2)}
+.bare-go i{width:46px;height:46px;border-radius:50%;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;font-size:1.3125rem;flex:none}
+.bare-go:focus-visible{outline:2px solid var(--acc-ink);outline-offset:-3px;border-radius:28px}
+.bare .home-paste{position:absolute;top:14px;inset-inline-end:68px;width:46px;height:46px;padding:0;border-radius:50%;font-size:1.25rem;color:var(--label);background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04) 46%,rgba(255,255,255,.08)),var(--fill);box-shadow:var(--rim)}
+:root[data-theme="light"] .bare .home-paste{background:linear-gradient(160deg,#fff,rgba(255,255,255,.4))}
+
+.todayhero{position:relative;display:block;width:100%;height:316px;border:0;padding:0;border-radius:32px;overflow:hidden;isolation:isolate;text-align:start;color:#f5f4ef;font:inherit;cursor:pointer;transition:scale .16s;
+  background:#0b1b30;
+  background:radial-gradient(90% 80% at 62% 30%,color-mix(in srgb,var(--acc) 58%,#0a1420),color-mix(in srgb,var(--acc) 18%,#070d18) 62%,#070d18)}
+.todayhero:active{scale:.98}
+.todayhero img{position:absolute;width:max(425px,108%);inset-inline-start:18px;top:-86px;z-index:-1}
+.todayhero::after{content:'';position:absolute;inset:38% 0 0;z-index:-1;background:linear-gradient(transparent,rgba(5,9,17,.92) 74%)}
+.todayhero-c .grow{flex:1;min-width:0}
+.todayhero-c{position:absolute;inset:auto 20px 22px 24px;display:flex;align-items:flex-end;gap:10px}
+[dir="rtl"] .todayhero-c{inset:auto 24px 22px 20px}
+.todayhero b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;font-size:2.75rem;line-height:1.02;font-weight:var(--w-title);letter-spacing:-.045em;overflow-wrap:anywhere;padding-bottom:.08em}
+.todayhero small{display:block;font-size:var(--fs-body);color:rgba(245,244,239,.78);margin-top:4px}
+.todayhero-go{flex:none;height:48px;padding:0 14px 0 20px;border-radius:24px;background:#f5f4ef;color:#0a0e14;font-weight:650;letter-spacing:-.02em;display:flex;align-items:center;gap:4px}
+.today-row{border-radius:26px;background:var(--surface);padding:16px}
+.todays{margin-bottom:12px}
+.home .home-routines-h{margin:26px 0 12px;min-height:44px}
+/* Edit and New stand on the heading's own line. */
+.home .plan-routines-bar{position:relative;z-index:1;margin:-56px 0 12px;justify-content:flex-end;gap:6px;min-height:44px;pointer-events:none}
+.home .plan-routines-bar>*{pointer-events:auto}
+
+.list.tiles2,#app .list.routine-list.tiles2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.rtile.item{position:relative;display:flex;align-items:flex-end;height:206px;padding:16px 14px 16px 18px;border-radius:28px;overflow:hidden;isolation:isolate;background:var(--surface);transition:scale .14s}
+.rtile.item:active{scale:.98}
+.rtile::after{content:'';position:absolute;inset:40% 0 0;z-index:-1;background:linear-gradient(transparent,var(--surface) 72%)}
+.rtile .tt{font-size:var(--fs-title2);font-weight:700;letter-spacing:-.034em;line-height:1.12;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.rtile .ss{font-size:var(--fs-subhead)}
+.rpic{position:absolute;inset:0;z-index:-2;display:flex;justify-content:center;align-items:flex-start;padding-top:12px}
+.rpic.z-upper .bm-pic{height:190px!important;width:auto!important}
+.rpic.z-lower{padding-top:8px}
+.rpic.z-none{padding-top:38px;font-size:3.5rem;color:var(--acc)}
+.tiles2 .swrow.swrow-item{border-radius:28px}
+.tiles2 .swrow:not(.dragging,.go-del,.go-cp) .swpane{visibility:hidden}
+
+:is(.setrow,.setrow-side).done>.n:not(.is-w,.is-d,.is-f){color:var(--label)!important}
+
+/* ----------------------------------------------------------- History -- */
+.hmonth-h{align-items:center;margin:6px 2px 12px}
+.hmonth-t{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:start}
+.hmonth-t .icn{font-size:.72em;color:var(--label-2);transition:transform .3s var(--ease)}
+.hmonth-t[aria-expanded="true"] .icn{transform:rotate(180deg)}
+.hmonth-cal{padding:18px 12px 14px;margin-bottom:18px}
+.hmonth-cal .cal-days{border:0;padding:0}
+.hmonth-cal .cal-month{padding-top:0}
+.hmonth-cal .cal-mh{display:none}
+.hcard{position:relative;padding:20px;contain-intrinsic-size:auto 330px}
+.hcard-t{font-size:var(--fs-title2);font-weight:720;letter-spacing:-.036em;line-height:1.1}
+.hcard-d{margin-top:4px}
+.hcard.has-map .hcard-top>.tap-main{padding-inline-end:96px}
+.hcard.has-map .hcard-n{min-height:92px;padding-inline-end:132px;align-content:center}
+.hcard-map{position:absolute;inset-inline-end:58px;top:16px;width:104px;display:flex;justify-content:center;pointer-events:none}
+.hcard-map .bodymap{display:block}
+.hcard-n{gap:8px 18px;margin:12px 0 14px;font-size:var(--fs-title3);font-weight:700;letter-spacing:-.035em}
+.hcard-n .icn{font-size:.8em}
+.hcard-x{gap:9px 14px}
+.hcard-x .hcard-b{color:var(--label);font-weight:600}
+
+/* The upper body ends in shade, not in a cut. */
+.bodymap.z-upper .bm-v,.bm-mini.z-upper canvas{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.bodymap.z-lower .bm-v,.bm-mini.z-lower canvas{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
+
+/* ------------------------------------------------------ a finished one -- */
+/* The whole screen, lit green; gold is only for the stars and the records. */
+.center.wide:has(.fin-page){inset:0;transform:none;width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;animation:fin-in .5s var(--ease);
+  padding:calc(var(--sat) + 14px) var(--pad) 0;
+  background:var(--bg);
+  background:radial-gradient(120% 52% at 50% -6%,color-mix(in srgb,var(--win) var(--glow),transparent),transparent 100%) fixed,var(--bg)}
+@keyframes fin-in{from{opacity:0;transform:translateY(24px)}}
+.fin-page{display:flex;flex-direction:column;min-height:100%;max-width:520px;margin-inline:auto;text-align:center}
+.fin-page>*{flex:none;order:4}
+/* The picture of what was trained comes before the records; the way out stays at the bottom. */
+.fin-page>:is(.fin-x,.fin-top,h3,.fin-sub,.fin-note,.tiles){order:0}
+.fin-page>.bodymap{order:1;--bm-h:200px}
+.fin-page>.fin-recs{order:2}
+.fin-page .fin-x{justify-content:flex-start}
+.fin-page .fin-x .iconbtn{margin:0;width:46px;height:46px;box-shadow:var(--rim);background:var(--fill-2)}
+.fin-top{position:relative;display:flex;justify-content:center;padding-top:14px;font-size:2.75rem}
+.fin-page .fin-stars{color:var(--gold);gap:12px;filter:drop-shadow(0 6px 26px color-mix(in srgb,var(--gold) 45%,transparent))}
+.fin-page h3{margin:18px 0 0;font-size:2.5rem;font-weight:var(--w-title);letter-spacing:-.05em;line-height:1.02;text-wrap:balance}
+.fin-sub+.fin-sub{margin-top:3px}
+.fin-sub{margin-top:10px;font-size:var(--fs-body);color:var(--label-2)}
+.center .fin-page .tiles.fin{display:flex;flex-wrap:wrap;justify-content:space-around;gap:18px 14px;margin:26px 0 14px}
+.fin-page .tiles.fin .tile{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding:0;background:none;box-shadow:none;text-align:center}
+.fin-page .tile .v.v-sm{font-size:1.75rem;font-weight:740;letter-spacing:-.05em;line-height:1.05;white-space:nowrap}
+.fin-page .tile .l{margin:0;font-size:var(--fs-subhead);color:var(--label-2)}
+.fin-page .tile.gold .v{color:var(--gold-txt)}
+.fin-recs{margin:18px 0 6px;text-align:start}
+.fin-rec{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:var(--hair) solid var(--sep)}
+.fin-rec .grow{flex:1;min-width:0;font-weight:600;letter-spacing:-.02em}
+.fin-rec small{display:block;margin-bottom:2px;font-size:var(--fs-footnote);font-weight:450;letter-spacing:0;color:var(--label-2)}
+.fin-rec b{display:inline-flex;align-items:center;gap:7px;flex:none;color:var(--gold-txt);font-weight:680;font-variant-numeric:tabular-nums}
+.fin-rec.e1 b{color:var(--label)}
+.fin-page .fin-actions{order:9;position:sticky;bottom:0;z-index:3;margin:auto calc(-1*var(--pad)) 0;padding:26px var(--pad) calc(var(--sab) + 18px);background:linear-gradient(transparent,var(--bg) 34%)}
+.fin-page .fin-actions .btn{min-height:62px;font-size:1.125rem}
+.fin-page>.bodymap{margin:8px 0 14px}
+
+/* ---------------------------------------- Exercises, Stats and Profile -- */
+.ex-view-btn,.iconbtn.ex-view-btn{border-radius:50%;width:52px;height:52px;background:var(--fill-2)}
+.iconbtn.ex-view-btn.on{background:var(--pri);color:var(--on-pri)}
+/* The parts of Stats float over the page as one solid capsule, with no band behind it. */
+.stats-index{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin-top:0}
+.stats-index .seg,:root[data-theme="light"] .stats-index .seg,:root:not([data-theme="light"]) .stats-index .seg{background:var(--surface-2);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+:root[data-theme="light"] .stats-index .seg{background:#fff;box-shadow:0 6px 20px rgba(13,19,27,.1)}
+
+/* What was lifted in all is the page's headline. */
+.kpis .tile{padding:16px 18px}
+.kpis .tile.wide{display:flex;flex-direction:column}
+.kpis .tile.wide .v{font-size:clamp(2.25rem,12.5vw,3.5rem);font-weight:var(--w-title);letter-spacing:-.06em;line-height:1;margin:6px 0 8px}
+.kpis .tile .v{font-weight:720;letter-spacing:-.04em}
+.pick-list .item.ex-new,:root[data-theme="light"] .pick-list .item.ex-new{background:none}
+
+/* ------------------------------------------------------------- sheets -- */
+.sheet{padding-inline:20px}
+.sheet h3{font-size:var(--fs-title2);font-weight:720;letter-spacing:-.036em}
+.center:not(.wide){border-radius:30px;width:min(86vw,330px);padding:24px}
+.numpad{border-radius:28px 28px 0 0;padding:14px 12px calc(12px + var(--sab));gap:8px}
+.numpad button{border-radius:18px;font-weight:620}
+.numpad>*{height:54px}
+#toast{bottom:calc(var(--sab) + var(--tabs-gap) + var(--tabs-h) + 16px + var(--resume-h))}
+#totop{bottom:calc(var(--sab) + var(--tabs-gap) + var(--tabs-h) + 14px + var(--resume-h))}
+body.resting #totop{bottom:calc(var(--sab) + var(--tabs-gap) + var(--tabs-h) + 98px + var(--resume-h))}
+
+@media (min-width:700px){
+  #tabbar,.resume-bar{transform:none;width:auto;border:0}
+  #tabbar{padding:6px}
+  #totop,body.resting #totop{bottom:calc(20px + var(--sab))}
+}
+@media (max-width:379px){
+  .whdr-time{font-size:1.1875rem}
+  .whdr.one .whdr-mid{padding:0 6px;gap:5px}
+  .whdr-mid .sub{font-size:var(--fs-caption)}
+  .btn.pill.whdr-finish{padding:0 13px}
+  .fin-page h3{font-size:2.125rem}
+}
+
+/* ------------------------------------------- without the see-through -- */
+/* No glass where the engine cannot blur, or where less transparency was asked for: solid fills. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root #tabbar,:root .resume-bar,:root .glass,:root .whdr.one :is(.iconbtn,.whdr-mid,.whdr-finish),
+  :root[data-theme="light"] :is(#tabbar,.resume-bar,.glass),:root[data-theme="light"][data-skin] #tabbar,:root[data-theme="light"] .whdr.one :is(.iconbtn,.whdr-mid,.whdr-finish){background:var(--surface-2)}
+}
+@media (prefers-reduced-transparency:reduce){
+  :root #tabbar,:root .resume-bar,:root .glass,:root .whdr.one :is(.iconbtn,.whdr-mid,.whdr-finish),
+  :root[data-theme="light"] :is(#tabbar,.resume-bar,.glass),:root[data-theme="light"][data-skin] #tabbar,:root[data-theme="light"] .whdr.one :is(.iconbtn,.whdr-mid,.whdr-finish){background:var(--surface-2);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* Safari before 16.2 mixes no colours (color-mix-fallback.test.js). */
+@supports not (color: color-mix(in srgb, red 50%, blue)){.chip.on .dim{color:var(--on-pri)}.fin-page .fin-stars{filter:none}}

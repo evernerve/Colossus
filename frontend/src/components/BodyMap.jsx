@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { MUSCLES, INERT, MUSCLE_NAME, levelsOf } from '../lib/muscles.ts'
 import { t } from '../lib/i18n.js'
 import { regionLevel } from '../lib/body-geometry-level.js'
+import { cropOf, zoneOf } from '../lib/body-zone.ts'
 
 // Front and back views of a body, each muscle shaded by how hard it was worked.
 //
@@ -35,7 +36,7 @@ const isSel = (selected, slug) => (Array.isArray(selected) ? selected.includes(s
 // With no tap handler there is no button to name, so `label` names the whole picture instead and
 // `hide` takes the view out of the accessibility tree; either way the shapes themselves are never
 // announced, which is what left 116 unnamed symbols where one sentence belongs.
-function View({ view, levels, onMuscle, selected, silent, label, hide }) {
+function View({ view, levels, onMuscle, selected, silent, label, hide, zone = 'full' }) {
   const heard = (slug, i) => !!onMuscle && i === 0 && !silent?.(slug)
   const activate = (event, slug) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
@@ -43,7 +44,7 @@ function View({ view, levels, onMuscle, selected, silent, label, hide }) {
     onMuscle(slug)
   }
   return (
-    <svg className="bm-v" viewBox={view.vb} role={onMuscle ? 'group' : 'img'}
+    <svg className="bm-v" viewBox={cropOf(view.vb, zone).join(' ')} role={onMuscle ? 'group' : 'img'}
       aria-label={label} aria-hidden={hide ? 'true' : undefined}>
       {INERT.map(slug => (view.p[slug] || []).map((d, i) =>
         <path key={slug + i} className="bm-sil" d={d} />))}
@@ -75,20 +76,21 @@ function View({ view, levels, onMuscle, selected, silent, label, hide }) {
  * hands over ready-made steps instead (the live session map, lib/muscles.js sessionLevels).
  * `hits` is the muscle list the picture stands for, most-worked first (`rankOf(load).worked`).
  * Only a read-only map reads it out; a tappable one already names every muscle as its own button.
+ * `zoom` closes in on the upper or the lower body when nearly all of `load` is there (lib/body-zone.ts).
  */
-export default function BodyMap({ load = {}, thresholds, levels: given, body = 'male', onMuscle, selected, hits, className = '' }) {
+export default function BodyMap({ load = {}, thresholds, levels: given, body = 'male', onMuscle, selected, hits, zoom, className = '' }) {
   const paths = useBodyPaths()
   const levels = given || levelsOf(load, thresholds)
-  const g = paths && (paths[body] || paths.male)
+  const g = paths && (paths[body] || paths.male), zone = zoom ? zoneOf(load) : 'full'
   // The order the caller gave is the message (most worked first), so it is kept, but a key that
   // is not a muscle is dropped rather than read out as "undefined".
   const named = onMuscle ? '' : (hits || []).filter(m => MUSCLES.includes(m)).map(m => t(MUSCLE_NAME[m])).join(', ')
   return (
-    <div className={'bodymap ' + className}>
+    <div className={'bodymap ' + className + (zone === 'full' ? '' : ' z-' + zone)}>
       {g ? <>
-        <View view={g.front} levels={levels} onMuscle={onMuscle} selected={selected} label={named || undefined} hide={!onMuscle && !named} />
+        <View zone={zone} view={g.front} levels={levels} onMuscle={onMuscle} selected={selected} label={named || undefined} hide={!onMuscle && !named} />
         {/* One body, not two loads: the back view adds shapes, never muscles the front lacks. */}
-        <View view={g.back} levels={levels} onMuscle={onMuscle} selected={selected} silent={slug => !!g.front.p[slug]?.length} hide={!onMuscle} />
+        <View zone={zone} view={g.back} levels={levels} onMuscle={onMuscle} selected={selected} silent={slug => !!g.front.p[slug]?.length} hide={!onMuscle} />
       </> : <div className="bm-ph" aria-hidden="true" />}
     </div>
   )

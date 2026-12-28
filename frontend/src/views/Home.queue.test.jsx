@@ -56,9 +56,9 @@ const mount = () => act(() => root.render(<Home />))
 const chips = () => [...host.querySelectorAll('.queue .chip')]
 const chipTexts = () => chips().map(c => c.textContent)
 const status = () => host.querySelector('.queue .queue-status')?.textContent
-const todayTitle = () => host.querySelector('.today-row .ttl')?.textContent
+const todayTitle = () => host.querySelector('.today-row .ttl, .todayhero b')?.textContent
 // The label over it carries "rescheduled", out of the title's two-line clamp (QA 1.4.7 #9).
-const todayLabel = () => host.querySelector('.today-row .lbl2')?.textContent
+const todayLabel = () => host.querySelector('.today-row .lbl2, .todayhero small')?.textContent
 const card = () => [...host.querySelectorAll('.card .card-head-sub')].map(e => e.textContent).find(x => x.includes('this week'))
 
 describe('Home — coach week progress row', () => {
