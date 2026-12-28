@@ -1,8 +1,8 @@
-// One-handed reach, the way Samsung's own apps do it: pulling a tab down at its very top brings its
-// title to the middle of the free space and everything under it down to the thumb. Scrolling up closes
-// the space again before the list moves. Settings → Layout options switches it off.
+// One-handed reach: pulling a tab down at its very top brings the whole page, title and buttons as they
+// are, down to the thumb. Scrolling up closes the space again before the list moves. Settings → Layout
+// options switches it off.
 //
-// How far it is open is --reach on <html> (index.css .tab-hdr), 0 to 1; its height is --reach-h.
+// The page is moved, never laid out again, so it keeps up with the finger on a long list too.
 export const REACH = 0.34      // of the screen's height
 const SLOP = 8
 const FLICK = 0.4              // px per ms
@@ -18,15 +18,20 @@ export function follow(from, dy, height) {
   return Math.min(1, Math.max(0, p))
 }
 
-let open = 0, timer
+let open = 0, height = 0, timer, moved = null
 const root = () => document.documentElement
+const pageOf = doc => doc.querySelector('#app > .page:not(.under) > .page-in:has(.tab-hdr)')
 function show(p, slide) {
   open = p
-  const el = root()
   clearTimeout(timer)
-  el.classList.toggle('reach-slide', !!slide)
-  if (p > 0) el.style.setProperty('--reach', p.toFixed(4)); else el.style.removeProperty('--reach')
-  if (slide) timer = setTimeout(() => el.classList.remove('reach-slide'), 320)
+  const el = pageOf(document)
+  if (moved && moved !== el) moved.style.cssText = ''
+  moved = el
+  if (!el) return
+  el.style.transition = slide ? 'transform .3s cubic-bezier(.32,.72,0,1)' : ''
+  el.style.transform = p > 0 || slide ? `translateY(${Math.round(p * height)}px)` : ''
+  // Nothing is left on a page that is closed: a transform is a box of its own for what is fixed in it.
+  if (slide) timer = setTimeout(() => { el.style.transition = ''; if (!p) el.style.transform = '' }, 320)
 }
 /** Another page starts closed. */
 export const closeReach = () => { if (open) show(0, false) }
@@ -37,11 +42,11 @@ export function installReach(win = window) {
   const onStart = e => {
     g = null
     if (e.touches.length !== 1 || win.scrollY > 0 || root().dataset.reach === 'off') return
-    if (doc.querySelector('#modal-root.open') || !doc.querySelector('#app > .page:not(.under) .tab-hdr')) return
+    if (doc.querySelector('#modal-root.open') || !pageOf(doc)) return
     if (e.target.closest?.('input,textarea,select,[data-nodrag],[data-reordering],[data-drag-handle],.lay-grip,#tabbar,.resume-bar')) return
     const t = e.touches[0]
-    root().style.setProperty('--reach-h', Math.round(win.innerHeight * REACH) + 'px')
-    g = { x: t.clientX, y: t.clientY, from: open, height: win.innerHeight * REACH, lastY: t.clientY, lastT: e.timeStamp, v: 0, on: false }
+    height = win.innerHeight * REACH
+    g = { x: t.clientX, y: t.clientY, from: open, height, lastY: t.clientY, lastT: e.timeStamp, v: 0, on: false }
     // Only a touch that may pull is listened to closely: a page that cannot be pulled scrolls untouched.
     doc.addEventListener('touchmove', onMove, { passive: false })
   }

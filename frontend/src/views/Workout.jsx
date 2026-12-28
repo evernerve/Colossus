@@ -382,6 +382,8 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, hero, editing, onTogg
   const hold = useHold(onHoldName, '.iconbtn', { drag: true })
   const look = lookOf(S)
   const thumb = (dense ? look.pic !== 'off' : S.gifSize === 'mini') && hasWorkoutMedia(ex)   // LayoutOptions sets both
+  // Its picture opened up on the Colossus page takes the place of the bar, until it is made small again.
+  const heroPic = hero && S.gifSize !== 'mini' && S.gifSize !== 'off' && hasWorkoutMedia(ex)
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
   const cardio = mode === 'cardio'
   const timed = mode === 'time'
@@ -1090,6 +1092,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, hero, editing, onTogg
     return <div className={'hero' + (all ? ' all' : '')} data-hero>
       <RestOver />
       <div className="hero-h" {...hold}>
+        {thumb && <WorkoutThumb ex={ex} sayAs={exSay} onExpand={() => update(s => { s.gifSize = 'full' })} />}
         <div className="grow">
           <h2 className={exerciseNameClass(ex)}><button type="button" className="exname" aria-haspopup="dialog" onClick={() => exerciseDetailSheet(ex)}>{exerciseNameFor(ex)}</button></h2>
           <div className="hero-s">
@@ -1104,7 +1107,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, hero, editing, onTogg
       {[cfg.note, standingNote, gymNote?.text, pinnedNote?.note, entry.note].filter(Boolean).map((n, i) => <div key={i} className="exnote">{n}</div>)}
       {(tempoNow || holdNow > 0) && <div className="row" style={{ gap: 6, marginBottom: 8 }}>
         {tempoNow && <TempoTag tempo={tempoNow} onClick={openTempoGuide} />}{holdNow > 0 && <RepHoldTag hold={holdNow} onClick={openHoldGuide} />}</div>}
-      <div className="hero-g">{kindOfGear === 'body' ? <HeroMuscles id={entry.id} body={S.body} /> : <Gear kind={kindOfGear} load={load} weight={Number(at.w) || 0} unit={S.unit} />}</div>
+      <div className={'hero-g' + (heroPic ? ' pic' : '')}>{heroPic ? <Media ex={ex} notes={entry.target?.notes} key={entry.id} minimizable sayAs={exSay} /> : kindOfGear === 'body' ? <HeroMuscles id={entry.id} body={S.body} /> : <Gear kind={kindOfGear} load={load} weight={Number(at.w) || 0} unit={S.unit} />}</div>
       <div className="hero-l">{text}{load?.missing > 0 && <> · {t('{0} short', fmtPlate(load.missing) + ' ' + S.unit)}</>}</div>
       <div className={'hero-ns n' + cols.length}>{cols.map(col => <HeroNumber key={col.f} cell={heroCell(col)} unit={unitOfCol(col)} />)}</div>
       {hint && hintAt === heroIdx && <RecordHintLine hint={hint} assisted={recBase.assisted} />}
@@ -1114,7 +1117,7 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, hero, editing, onTogg
     {hero && !resting && heroPanel()}
     {/* Animations set to Small: a thumbnail beside the name instead of a strip above it, so the
         first set is on screen without scrolling; a tap brings the full animation back. */}
-    {!dense && !thumb && <Media ex={ex} notes={entry.target?.notes} key={entry.id} compact={compact} minimizable sayAs={exSay} />}
+    {!dense && !thumb && !(heroPic && !resting) && <Media ex={ex} notes={entry.target?.notes} key={entry.id} compact={compact} minimizable sayAs={exSay} />}
     {!hero && <div className="row between exhd" style={{ marginBottom: 8 }} {...hold}>
       {thumb && <WorkoutThumb ex={ex} dense={dense} large={look.pic === 'large'} sayAs={exSay} onExpand={dense ? () => exerciseDetailSheet(ex) : () => update(s => { s.gifSize = 'full' })} />}
       <div style={{ flex: 1, minWidth: 0, fontSize: (compact || dense) ? 'var(--fs-body)' : 'var(--fs-title3)', fontWeight: 600, letterSpacing: '-.02em', lineHeight: 1.2 }} className={exerciseNameClass(ex)}>

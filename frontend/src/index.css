@@ -358,14 +358,14 @@ body.no-tabbar.resting #app{padding-bottom:calc(96px + var(--sab))}
 /* Only the page moves: no background and no edge shadow, not even during the slide. The page sits
    inside #app's side padding and is only as tall as its rows, so either one drew a floating, inset
    box: for as long as the page was open in 1.4.3, and for the length of the slide in build 45. */
-@keyframes viewpush{from{transform:translateX(100%)}to{transform:none}}
-@keyframes viewpop{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes viewpush{from{transform:translateX(calc(100% + var(--swiped,0px)))}to{transform:none}}
+@keyframes viewpop{from{transform:translateX(calc(-100% + var(--swiped,0px)))}to{transform:none}}
 #app > .page.vpush{animation:viewpush .38s cubic-bezier(.32,.72,0,1)}
 #app > .page.vpop{animation:viewpop .34s cubic-bezier(.32,.72,0,1)}
 [dir="rtl"] #app > .page.vpush{animation-name:viewpush-rtl}
 [dir="rtl"] #app > .page.vpop{animation-name:viewpop-rtl}
-@keyframes viewpush-rtl{from{transform:translateX(-100%)}to{transform:none}}
-@keyframes viewpop-rtl{from{transform:translateX(100%)}to{transform:none}}
+@keyframes viewpush-rtl{from{transform:translateX(calc(-100% + var(--swiped,0px)))}to{transform:none}}
+@keyframes viewpop-rtl{from{transform:translateX(calc(100% + var(--swiped,0px)))}to{transform:none}}
 /* A tab comes from the side it has in the bar (App.jsx pageMotion). */
 #app > .page.vnext{animation:viewpush .3s cubic-bezier(.32,.72,0,1)}
 #app > .page.vprev{animation:viewpop .3s cubic-bezier(.32,.72,0,1)}
@@ -381,6 +381,7 @@ body.no-tabbar.resting #app{padding-bottom:calc(96px + var(--sab))}
 }
 body.slide-up #app > .page.vup{position:relative;z-index:1}
 .slide-copy{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg);pointer-events:none}
+.slide-copy.swiped{background:none}
 .slide-copy.down{z-index:60;animation:viewdown .28s cubic-bezier(.4,0,.7,.2) forwards;will-change:transform}
 @keyframes viewdown{to{transform:translateY(100%)}}
 /* The same card held by the finger (lib/workout-drag.js), over the page it uncovers. */
@@ -456,22 +457,17 @@ button.conn:active{filter:brightness(1.12)}
 .hdr h1{font-size:var(--fs-large);line-height:var(--lh-tight);font-weight:700;letter-spacing:var(--ls-large);overflow-wrap:break-word}
 /* the page title drops a step on phone widths (the Library's header leaves it the least room) */
 @media (max-width:420px){:root{--fs-large:1.875rem}}
-:root{--reach:0;--reach-h:0px}
-/* A tab's title the way Strong has it: the buttons on a row of their own at the top, the title large
-   and plain under them, and room before the page starts. Pulled down (lib/reach.js) the space opens
-   above the buttons and the title goes to the middle of it. */
-:root:not([data-title]) .tab-hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:2px;align-items:center;margin:0 0 24px}
-:root:not([data-title]) .tab-hdr>div:has(>h1){grid-row:2;grid-column:1/-1;justify-self:start;max-width:100%}
+/* A tab's title with its buttons level with it, and the line under the title below both. Pulled down
+   (lib/reach.js) the page moves as it is. */
+.tab-hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px}
+.tab-hdr>div:has(>h1){display:contents}
+.tab-hdr h1{grid-area:1/1}
+.tab-hdr>.row,.tab-hdr>.iconbtn{grid-area:1/2}
+#app .tab-hdr .sub{grid-area:2/1/auto/-1;margin-top:2px}
+:root:not([data-title]) .tab-hdr{margin:0 0 20px}
 :root:not([data-title]) .tab-hdr h1{font-size:2.125rem;font-weight:500;letter-spacing:-.018em;line-height:1.2}
-:root:not([data-title]) .tab-hdr>.row,:root:not([data-title]) .tab-hdr>.iconbtn{grid-row:1;grid-column:2}
-:root:not([data-title]) .tab-hdr>.lib-count{grid-row:3;grid-column:1/-1}
-.tab-hdr{padding-top:calc(var(--reach)*var(--reach-h))}
-.tab-hdr>div:has(>h1){transform-origin:center;
-  transform:translate(calc(var(--reach)*(min(50vw,280px) - var(--pad) - 50%)),calc(var(--reach)*(var(--reach-h)*-.5 - 30px))) scale(calc(1 + .16*var(--reach)))}
-.tab-hdr>div:has(>h1){text-align:start}
-[dir="rtl"] .tab-hdr>div:has(>h1){transform:translate(calc(var(--reach)*(50% + var(--pad) - min(50vw,280px))),calc(var(--reach)*(var(--reach-h)*-.5 - 30px))) scale(calc(1 + .16*var(--reach)))}
-.reach-slide .tab-hdr{transition:padding-top .3s cubic-bezier(.32,.72,0,1)}
-.reach-slide .tab-hdr>div:has(>h1){transition:transform .3s cubic-bezier(.32,.72,0,1)}
+/* A sideways swipe turns to the next tab (lib/tab-swipe.ts); up and down stays the page's scroll. */
+#app > .page:has(.tab-hdr){touch-action:pan-y pinch-zoom}
 .hdr .sub{color:var(--label-2);font-size:var(--fs-subhead);letter-spacing:-.006em;margin-top:4px}
 /* Library: the count line runs under the title row at full width instead of beside the "By muscle"
    button, which left it ~200px on a phone: the catalogue count plus your own exercises stays one

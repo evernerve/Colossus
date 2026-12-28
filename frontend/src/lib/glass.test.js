@@ -1,6 +1,7 @@
+// @vitest-environment happy-dom
 // The displacement map behind the glass bars: still in the middle, bending inwards at the rim.
-import { describe, it, expect } from 'vitest'
-import { bends, lensMap } from './glass.ts'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import { bends, lensMap, restWhileMoving } from './glass.ts'
 
 const at = (m, w, x, y) => [...m.slice((y * w + x) * 4, (y * w + x) * 4 + 4)]
 
@@ -25,5 +26,23 @@ describe('bends', () => {
     expect(bends('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36')).toBe(true)
     expect(bends('Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/18.0 Mobile Safari/604.1')).toBe(false)
     expect(bends('Mozilla/5.0 (X11) Gecko/20100101 Firefox/130.0')).toBe(false)
+  })
+})
+
+describe('restWhileMoving', () => {
+  afterEach(() => { vi.useRealTimers(); document.body.innerHTML = '' })
+  it('marks the bars while the page scrolls and lets them be glass again after', () => {
+    vi.useFakeTimers()
+    document.body.innerHTML = '<nav id="tabbar"></nav>'
+    const stop = restWhileMoving(window, 100), bar = document.getElementById('tabbar')
+    window.dispatchEvent(new Event('scroll'))
+    expect(bar.hasAttribute('data-moving')).toBe(true)
+    vi.advanceTimersByTime(60)
+    window.dispatchEvent(new Event('scroll'))
+    vi.advanceTimersByTime(60)
+    expect(bar.hasAttribute('data-moving')).toBe(true)
+    vi.advanceTimersByTime(60)
+    expect(bar.hasAttribute('data-moving')).toBe(false)
+    stop()
   })
 })

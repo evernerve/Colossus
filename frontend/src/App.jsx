@@ -32,6 +32,7 @@ import { initBackButton } from './lib/back.js'
 import { installEdgeSwipeBack, BACK_PREVIEW_EVENT } from './lib/edge-swipe-back.js'
 import PageSlide from './components/PageSlide.jsx'
 import { pageMotion } from './lib/page-motion.js'
+import { installTabSwipe } from './lib/tab-swipe.ts'
 import { skinOf } from './lib/skins.ts'
 import { closeReach, installReach } from './lib/reach.js'
 import { installWorkoutDrag } from './lib/workout-drag.js'
@@ -227,9 +228,11 @@ function Shell() {
   const accent = seasonAccent(S) || accentValue(S)
   const skin = skinOf(S)
   useEffect(() => { applyPrefs(S.theme, accent, skin) }, [S.theme, accent, skin])
-  // Pulling a tab's title down brings the page within the thumb's reach (lib/reach.js), and a drag on a
-  // running workout's header takes it down with the finger (lib/workout-drag.js).
+  // Pulling a tab down brings the page within the thumb's reach (lib/reach.js), a sideways swipe goes
+  // to the tab beside it (lib/tab-swipe.ts), and a drag on a running workout's header takes it down
+  // with the finger (lib/workout-drag.js).
   useEffect(() => installReach(), [])
+  useEffect(() => installTabSwipe(), [])
   useEffect(() => installWorkoutDrag(), [])
   useEffect(() => { closeReach() }, [loc.pathname])
   // Settings → Look & Home → Layout options (lib/look.ts), drawn by index.css.
