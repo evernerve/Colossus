@@ -1,7 +1,7 @@
 # Colossus as a GitHub release, which the app then offers under Settings → About & updates
 # (docs/COLOSSUS_UPDATES.md). Called by the Tests workflow, once everything passed, when that was run
 # by hand with a release number, one higher every time. That number is Colossus's version. The tag says
-# it twice, colossus-3.0.0-3: apps from releases 1 and 2 only take a tag of that shape for an update.
+# it twice, colossus-3.0.0-3: the apps already installed only take a tag of that shape for an update.
 name: Colossus release
 
 on:

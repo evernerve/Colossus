@@ -68,10 +68,10 @@ export async function checkForUpdate({ fresh = false } = {}) {
   return cached
 }
 
-// Colossus releases (docs/COLOSSUS_UPDATES.md) are tagged colossus-3.0.0-3 (1 and 2 had openGym's
-// version there: colossus-1.4.7-2), and only the last number counts. It is Colossus's version. An
+// Colossus releases (docs/COLOSSUS_UPDATES.md) are tagged colossus-3.0.0-3 (the first ones had openGym's
+// version there: colossus-1.4.7-1), and only the last number counts. It is Colossus's version. An
 // app built from one knows it as build metadata, "1.4.7+3"; any other build is number 0.
-// The tag keeps this shape: the app on the phone, release 2 included, takes no other for an update.
+// The tag keeps this shape: the app on the phone, from release 1 on, takes no other for an update.
 const BUILD_TAG = /^colossus-\d+\.\d+\.\d+-(\d+)$/
 export function colossusUpdate(tag, installed = __APP_VERSION__) {
   const m = BUILD_TAG.exec(tag || '')
