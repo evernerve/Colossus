@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDate } from '../lib/format.ts'
 import { t } from '../lib/i18n.js'
-import { nameIn, said } from '../lib/a11y-name.js'
+import { said } from '../lib/a11y-name.js'
 import {
   dayAssignSheet, starterPlanSheet, confirmSheet, menuSheet,
   planHasRoutines, exportPlanFile, printWholePlan, importPlanFile,
@@ -33,8 +33,9 @@ import {
   chooseRotation, chooseFixedWeek, sequenceOf, isSimpleSequence, segmentAt, REST,
 } from '../lib/rotation.js'
 import { groupRoutines, folderOpen, setFolderOpen } from '../lib/routine-folders.js'
-import { isFavRoutine } from '../lib/routine-favs.js'
+import { isFavRoutine, toggleFavRoutine } from '../lib/routine-favs.js'
 import { routineFromWorkoutSheet } from '../components/RoutineFromWorkout.jsx'
+import { shareRoutineSheet } from '../components/RoutineShare.jsx'
 import { routineSources } from '../lib/session-routines.js'
 
 // Plan is the schedule (/plan): how you train, and when. The routines themselves are on the Workout
@@ -133,8 +134,35 @@ export function undoTakeOut({ id, at, label, snap, mark, marks }) {
   return true
 }
 
-// The flash a row lands with when a swipe brought it (a duplicate, an undo): one per new value.
-let flashSeq = 0
+/** A copy right below the original, named the way "Copy routine" names one, with an Undo. */
+function duplicateRoutine(r) {
+  const { update } = useStore.getState()
+  const copy = copyRoutine(r, t('Copy'))
+  update(s => {
+    const at = s.routines.findIndex(x => x.id === r.id)
+    s.routines.splice(at < 0 ? s.routines.length : at + 1, 0, copy)
+  })
+  useUI.getState().toast(t('Copied as “{0}”.', copy.name), { action: t('Undo'), onAction: () => {
+    update(s => { if (s.routines.some(x => x.id === copy.id)) deleteRoutine(s, copy.id) })
+  } })
+}
+
+/** What a routine held on the Workout tab offers. */
+export function routineMenu(id, nav) {
+  const st = useStore.getState(), r = st.S.routines.find(x => x.id === id)
+  if (!r) return
+  const fav = isFavRoutine(r)
+  menuSheet({
+    title: r.name, subtitle: exCount(r.ex.length),
+    items: [
+      { icon: 'pencil', label: t('Edit'), onClick: () => nav('/plan/r/' + id) },
+      { icon: 'copy', label: t('Duplicate'), onClick: () => duplicateRoutine(r) },
+      { icon: fav ? 'starFill' : 'star', label: fav ? t('Remove from favourites') : t('Add to favourites'), onClick: () => st.update(s => { toggleFavRoutine(s, id) }) },
+      { icon: 'share', label: t('Share with a friend'), disabled: !r.ex.length, onClick: () => shareRoutineSheet(r) },
+      { icon: 'trash', label: t('Delete'), danger: true, onClick: () => deleteRoutineWithUndo(id) },
+    ],
+  })
+}
 
 /** Share, print, import, starter plans and programmes: one menu behind the Workout tab's header button. */
 export function PlanMenuButton() {
@@ -443,16 +471,16 @@ function Schedule({ S, update, nav, mode }) {
  * (lib/use-list-reorder.js), the way every list in the app moves. A move puts the routine where
  * the one it was dropped on sits in S.routines, so the routines of other folders keep their place.
  */
-function HeldRoutines({ list, className, data, update, children }) {
+function HeldRoutines({ list, className, data, update, onHold, children }) {
   const ids = list.map(r => r.id)
   const r = useListReorder(list.length, (from, to) => update(s => {
     const a = s.routines.findIndex(x => x.id === ids[from]), b = s.routines.findIndex(x => x.id === ids[to])
     if (a < 0 || b < 0 || a === b) return
     const [m] = s.routines.splice(a, 1)
     s.routines.splice(b, 0, m)
-  }))
+  }), i => onHold(list[i]))
   return <div className={className} ref={r.listRef} {...data}>{list.map((x, i) =>
-    <div key={x.id} data-reorder-row data-reorder-key={x.id} style={r.rowStyle(i)} {...r.press(i)}>{children(x, () => !r.lifted())}</div>)}</div>
+    <div key={x.id} data-reorder-row data-reorder-key={x.id} style={r.rowStyle(i)} {...r.press(i)}>{children(x)}</div>)}</div>
 }
 
 /** One folder's routines in Edit: the minus deletes, the handle moves it inside its folder. */
@@ -478,11 +506,9 @@ function EditRoutines({ list, update, sub, remove, folder }) {
 // one, which already stands above them as the big card; Edit lists them all, and is where they move.
 function Routines({ S, update, nav, without }) {
   const [edit, setEdit] = useState(false)
-  const [flash, setFlash] = useState(null)
   // Which folders are open on this device (lib/routine-folders.js), keyed by lower-case name.
   const [openFolders, setOpenFolders] = useState({})
   const toggleFolder = (f, open) => { setFolderOpen(f, open); setOpenFolders(o => ({ ...o, [f.toLowerCase()]: open })) }
-  const swipe = workoutControls(S).swipeSets
   const routines = S.routines
   const shown = routines.filter(r => r.id !== without)
   // The order of this list is the order of `S.routines`, and every other screen reads the same
@@ -491,23 +517,8 @@ function Routines({ S, update, nav, without }) {
 
   const addRoutine = () => newRoutine(update, nav)
   // The same delete as RoutineEdit's "Delete routine" button (lib/routines.js), with an Undo in
-  // place of its confirm (v1.3.11): the swipe and the edit-mode minus both land here.
+  // place of its confirm (v1.3.11).
   const remove = r => deleteRoutineWithUndo(r.id)
-  // The swipe's other side: a copy right below the original, named the way "Copy routine" names
-  // one, and staying on this list rather than opening it.
-  const duplicate = r => {
-    const copy = copyRoutine(r, t('Copy'))
-    update(s => {
-      const at = s.routines.findIndex(x => x.id === r.id)
-      s.routines.splice(at < 0 ? s.routines.length : at + 1, 0, copy)
-    })
-    setFlash({ id: copy.id, n: ++flashSeq })
-    // With its own Undo: the toast takes the place of any Undo still showing (one toast at a
-    // time), so the newest swipe is at least the one you can take back.
-    useUI.getState().toast(t('Copied as “{0}”.', copy.name), { action: t('Undo'), onAction: () => {
-      update(s => { if (s.routines.some(x => x.id === copy.id)) deleteRoutine(s, copy.id) })
-    } })
-  }
   // The weekdays a routine is on, short, in the order the week runs.
   const order = weekOrder(weekStartOf(S))
   // None for a routine in the running loop: the loop says when it is trained (#1913).
@@ -545,20 +556,12 @@ function Routines({ S, update, nav, without }) {
           if (!g.routines.length) return null
           const open = !g.folder || (openFolders[g.folder.toLowerCase()] ?? folderOpen(g.folder))
           const list = open && <HeldRoutines key={'l' + (g.fav ? '*' : g.folder)} list={g.routines} update={update} className="list routine-list plan-routines tiles2"
-            data={{ 'data-folder': g.folder || undefined, 'data-favs': g.fav || undefined }}>{(r, canSwipe) => {
-          const row = <div className="item plan-routine rtile" {...tappable(() => previewSheet([r.id]))}>
-            <RoutinePicture routines={[r]} body={S.body} glyph={r.emoji} />
-            <div className="grow"><div className="tt">{isFavRoutine(r) && <Icon name="starFill" className="fav-star" />}{r.name}</div><div className="ss">{sub(r)}</div></div>
-          </div>
-          // Swipe (v1.3.11, Settings → Swipe actions): toward the start deletes with an Undo,
-          // toward the end duplicates. Edit's minus and the routine's own page stay the way in
-          // for a keyboard and a screen reader.
-          return swipe
-            ? <SwipeRow className="swrow-item" copyLabel={t('Duplicate')} deleteName={t('Delete {0}', said(r.name))} copyName={nameIn(r.name, t('Duplicate'))}
-              onDelete={() => remove(r)} onCopy={() => duplicate(r)} canSwipe={canSwipe}
-              flash={flash?.id === r.id ? flash.n : 0}>{row}</SwipeRow>
-            : row
-        }}</HeldRoutines>
+            data={{ 'data-folder': g.folder || undefined, 'data-favs': g.fav || undefined }} onHold={r => routineMenu(r.id, nav)}>{r =>
+            // A tap opens it to start; held, it lifts to be moved, and held on, its options open.
+            <div className="item plan-routine rtile" {...tappable(() => previewSheet([r.id]))}>
+              <RoutinePicture routines={[r]} body={S.body} glyph={r.emoji} />
+              <div className="grow"><div className="tt">{isFavRoutine(r) && <Icon name="starFill" className="fav-star" />}{r.name}</div><div className="ss">{sub(r)}</div></div>
+            </div>}</HeldRoutines>
           if (g.fav) return <div key="favs" className="plan-folder-sect plan-favs">
             <h4 className="sec plan-favs-h"><Icon name="starFill" className="fav-star" />{t('Favourites')}</h4>
             {list}

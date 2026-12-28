@@ -20,7 +20,8 @@ import { scheduleModeOf } from '../lib/rotation.js'
 import { Button } from '../components/ui.jsx'
 import { PasteButton } from '../components/WorkoutPaste.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
-import { newRoutine, PlanMenuButton, RoutineList } from './Plan.jsx'
+import { useHold } from '../lib/use-hold.js'
+import { newRoutine, PlanMenuButton, RoutineList, routineMenu } from './Plan.jsx'
 import { glyphOf } from '../lib/glyphs.js'
 import { dayNoteOf } from '../lib/day-notes.js'
 import { activityDays } from '../lib/activities.js'
@@ -32,9 +33,10 @@ import bar from '../assets/bar.webp'
 import { FastingLine } from '../components/SisterApps.jsx'
 
 // Today's session, as big as it is important: the bar is loaded, and a tap picks it up.
-function TodayHero({ routines, name, moved, onStart }) {
+function TodayHero({ routines, name, moved, onStart, onHold }) {
+  const hold = useHold(onHold)
   const n = routines.reduce((k, r) => k + (r.ex?.length || 0), 0)
-  return <button type="button" className="todayhero" data-tour="today" onClick={onStart}>
+  return <button type="button" className="todayhero" data-tour="today" onClick={onStart} {...hold}>
     <img src={bar} alt="" />
     <span className="todayhero-c"><span className="grow">
       <small>{t('Today')}{moved ? ' · ' + t('rescheduled') : ''}</small>
@@ -219,7 +221,7 @@ export default function Home() {
             </div>
           </div>
           <span className="tag today-done-tag">{t('Done')}</span>
-        </div>) : hero ? <TodayHero routines={todayRoutines} name={todayName} moved={!!todayOvr} onStart={onToday} /> : <div className="today-row" data-tour="today" {...tappable(onToday)}>
+        </div>) : hero ? <TodayHero routines={todayRoutines} name={todayName} moved={!!todayOvr} onStart={onToday} onHold={todayRoutines.length === 1 ? () => routineMenu(todayRoutines[0].id, nav) : null} /> : <div className="today-row" data-tour="today" {...tappable(onToday)}>
         <div className="row" style={{ gap: 9, minWidth: 0 }}>
           <span className="lrow-i" style={{ background: S.active ? 'var(--orange)' : doneToday ? 'var(--surface-3)' : routine ? 'var(--acc)' : 'var(--surface-3)',
             // the rest day's moon on the grey square: white on #e3e3e8 vanished in the light theme

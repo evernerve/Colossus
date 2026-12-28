@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { vibrate } from './sound.js'
 import { scrollHostFor, autoScrollStep } from './drag-scroll.js'
+import { dropReleaseTap } from './use-hold.js'
 
 // Moving a row in a list, the same way everywhere in the app (owner, 2026-11-23: "these little
 // things should be the same everywhere, otherwise you feel like you have to learn the app again
@@ -12,6 +13,8 @@ import { scrollHostFor, autoScrollStep } from './drag-scroll.js'
 //   - Or press its grip (`handle(i)`), which picks it up at once.
 //   - The rows it passes make room; at the list's edge the page scrolls along; past the first or
 //     last row it meets a soft edge instead of a wall. A buzz each time it changes places.
+//   - A list with a menu for its rows (`onHold(i)`) opens it for a row held on without being moved, or let
+//     go of where it was lifted. A right click and a keyboard's menu key open it too.
 //   - Letting go glides it into its slot (FLIP from where it is on screen), the frame the move
 //     lands in runs without transitions, and the tap a release would fire is swallowed.
 //   - Escape, a second finger or the app going to the background put it back.
@@ -30,6 +33,7 @@ import { scrollHostFor, autoScrollStep } from './drag-scroll.js'
 // `to` is the row's index after the move, so splice(from, 1) then splice(to, 0, row) applies it.
 export const HOLD_MS = 320
 export const SLOP = 8
+export const MENU_MS = 230      // after the lift, for a row that has a menu
 export const SLIDE_MS = 180
 export const FLIP_MS = 260
 export const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'
@@ -52,13 +56,15 @@ export const nearestSlot = (rects, from, dx, dy) => {
 }
 const sideBySide = rects => rects.some((r, k) => k > 0 && r.width > 0 && Math.abs(r.top - rects[k - 1].top) < 1 && Math.abs(r.left - rects[k - 1].left) >= r.width / 2)
 
-export function useListReorder(count, onMove) {
+export function useListReorder(count, onMove, onHold = null) {
   const listRef = useRef(null)
   const gesture = useRef(null)
   const hold = useRef(null)
   const swallow = useRef(0)
   const onMoveRef = useRef(onMove)
   onMoveRef.current = onMove
+  const onHoldRef = useRef(onHold)
+  onHoldRef.current = onHold
   // { from, to, dy, stride } while a row is held; { quiet: true } for the frame a move lands in.
   const [drag, setDrag] = useState(null)
   const tops = useRef(new Map())
@@ -190,6 +196,7 @@ export function useListReorder(count, onMove) {
     e.preventDefault()
     g.y = e.clientY
     g.x = e.clientX
+    if (!g.moved && Math.hypot(g.x - g.x0, g.y - g.y0) > SLOP) g.moved = true
     place(g)
     if (g.frame == null && typeof requestAnimationFrame === 'function') g.frame = requestAnimationFrame(tick)
   }
@@ -198,6 +205,7 @@ export function useListReorder(count, onMove) {
     const g = gesture.current
     if (!g) return
     gesture.current = null
+    clearTimeout(g.menu)
     if (g.frame != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(g.frame)
     listRef.current?.removeAttribute('data-reordering')
     g.row?.removeAttribute('data-held')
@@ -241,7 +249,7 @@ export function useListReorder(count, onMove) {
     onPointerDown: e => {
       if (e.button != null && e.button !== 0) return
       if (gesture.current) { if (e.pointerId !== gesture.current.id) end(false); return }
-      if (count < 2) return
+      if (count < 2 && !onHoldRef.current) return
       if (e.target?.closest?.('input, select, textarea, a, [role="radio"], [role="switch"], [data-reorder-handle], [data-nodrag], button:not([data-row-open])')) return
       const el = e.currentTarget
       cancelHold()
@@ -249,7 +257,16 @@ export function useListReorder(count, onMove) {
       h.timer = setTimeout(() => {
         if (hold.current !== h) return
         hold.current = null
-        if (begin(i, h.id, h.y, el, h.x)) vibrate(12)
+        if (!begin(i, h.id, h.y, el, h.x)) return
+        vibrate(12)
+        if (!onHoldRef.current) return
+        const g = gesture.current
+        g.menu = setTimeout(() => {
+          if (gesture.current !== g || g.moved) return
+          end(false)
+          dropReleaseTap()   // the menu is under the finger now
+          onHoldRef.current(i)
+        }, MENU_MS)
       }, HOLD_MS)
       hold.current = h
     },
@@ -260,11 +277,17 @@ export function useListReorder(count, onMove) {
     },
     onPointerUp: e => {
       cancelHold()
-      if (gesture.current && e.pointerId === gesture.current.id) end(true)
+      const g = gesture.current
+      if (!g || e.pointerId !== g.id) return
+      end(true)
+      if (g.menu && !g.moved) onHoldRef.current?.(i)
     },
     onPointerCancel: () => { cancelHold(); end(false) },
     // A long press must not open the phone's text selection or context menu.
-    onContextMenu: e => { if (gesture.current || hold.current) e.preventDefault() },
+    onContextMenu: e => {
+      if (gesture.current || hold.current) e.preventDefault()
+      else if (onHoldRef.current) { e.preventDefault(); onHoldRef.current(i) }
+    },
   })
 
   // A drag that began outside the list, with the finger already down: a held exercise in a workout

@@ -141,11 +141,6 @@ b,strong{font-weight:var(--w-strong)}
 [dir="rtl"] #tabbar::before{transform:translateX(calc(-100%*var(--tab,0)))}
 #tabbar:has(button:nth-of-type(2).on){--tab:1}#tabbar:has(button:nth-of-type(3).on){--tab:2}#tabbar:has(button:nth-of-type(4).on){--tab:3}#tabbar:has(button:nth-of-type(5).on){--tab:4}
 #tabbar:not(:has(button.on))::before{opacity:0}
-/* While the page moves the bars close up: blurring what runs under them on every frame is what made
-   scrolling heavy (lib/glass.ts). At rest they are glass again. */
-#tabbar::after,.resume-bar::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--surface);opacity:0}
-:is(#tabbar,.resume-bar)[data-moving]::after{opacity:.88;transition:opacity .12s}
-:root :is(#tabbar,.resume-bar)[data-moving]{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* The page fades out under the bar, so the words on the glass stay words. */
 body:not(.no-tabbar):has(#tabbar)::after{content:'';position:fixed;inset:auto 0 0;height:calc(var(--sab) + 92px);z-index:48;pointer-events:none;background:none;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 82%,transparent))}
 
@@ -190,7 +185,7 @@ body:has(.restwater.on) .whdr.one.stick{background:none}
 .whdr.one .iconbtn,.whdr.one .whdr-mid,.whdr.one .whdr-finish,.glass{
   background:var(--surface-2);
   background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 46%,rgba(255,255,255,.07)),color-mix(in srgb,var(--surface) 46%,transparent);
-  box-shadow:var(--rim),0 8px 24px rgba(0,0,0,.2)}
+  -webkit-backdrop-filter:blur(9px) saturate(1.7);backdrop-filter:blur(9px) saturate(1.7);box-shadow:var(--rim),0 8px 24px rgba(0,0,0,.2)}
 :root[data-theme="light"] :is(.whdr.one .iconbtn,.whdr.one .whdr-mid,.whdr.one .whdr-finish,.glass){background:var(--surface);background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.3)),color-mix(in srgb,var(--surface) 42%,transparent)}
 .wsegs{display:flex;gap:4px;padding-bottom:10px}
 .wsegs button{flex:1 1 0;min-width:0;height:22px;margin:-8px 0;padding:0;border:0;background:none;position:relative;cursor:pointer}
@@ -343,8 +338,6 @@ body:has(.wk-dock) #app,body.resting:has(.wk-dock) #app{padding-bottom:calc(var(
 .rpic.z-upper .bm-pic{height:190px!important;width:auto!important}
 .rpic.z-lower{padding-top:8px}
 .rpic.z-none{padding-top:38px;font-size:3.5rem;color:var(--acc)}
-.tiles2 .swrow.swrow-item{border-radius:28px}
-.tiles2 .swrow:not(.dragging,.go-del,.go-cp) .swpane{visibility:hidden}
 
 :is(.setrow,.setrow-side).done>.n:not(.is-w,.is-d,.is-f){color:var(--label)!important}
 

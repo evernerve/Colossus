@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
-// Swipe actions on Plan (v1.3.11). The routines list: toward the start deletes with an Undo (no
-// confirm), toward the end duplicates. The loop: toward the start takes the routine out, with an
+// The routines list: held, a routine opens its options (edit, duplicate, favourite, share, delete),
+// and deleting has an Undo in place of a confirm. Swipe actions on Plan (v1.3.11): the loop: toward the start takes the routine out, with an
 // Undo, and nothing on the other side. Weekday rows do not swipe. The rows stay keyboard buttons.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
+import { HOLD_MS, MENU_MS } from '../lib/use-list-reorder.js'
 import { closeOpenRow } from '../lib/use-swipe-row.js'
 import { restoreRoutine, routineSnapshot, deleteRoutine } from '../lib/routines.ts'
 import Plan, { RoutineList, deleteRoutineWithUndo, takeOutOfLoop } from './Plan.jsx'
@@ -18,9 +19,10 @@ vi.mock('../lib/sound.js', () => ({ playMoment: vi.fn(), prepareAudio: vi.fn(), 
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({})), beacon: vi.fn(), appBase: () => '/' }))
 const confirmSheet = vi.hoisted(() => vi.fn())
 const previewSheet = vi.hoisted(() => vi.fn())
+const menuSheet = vi.hoisted(() => vi.fn())
 vi.mock('../components/StartSheets.jsx', () => ({ previewSheet }))
 vi.mock('../sheets.jsx', () => ({
-  dayAssignSheet: vi.fn(), starterPlanSheet: vi.fn(), menuSheet: vi.fn(), confirmSheet,
+  dayAssignSheet: vi.fn(), starterPlanSheet: vi.fn(), menuSheet, confirmSheet,
   planHasRoutines: () => true, exportPlanFile: vi.fn(), printWholePlan: vi.fn(), importPlanFile: vi.fn(),
 }))
 
@@ -56,6 +58,20 @@ function swipe(target, x0, x1) {
   click(target)
   act(() => vi.advanceTimersByTime(800))
 }
+// Held where it is, long enough for its options to open; then one of them is picked.
+const tile = name => [...host.querySelectorAll('.plan-routine')].find(r => r.querySelector('.tt')?.textContent === name)
+function hold(name, ms = HOLD_MS + MENU_MS + 20) {
+  pointer(tile(name), 'pointerdown', 100)
+  act(() => vi.advanceTimersByTime(ms))
+}
+function pick(name, label) {
+  menuSheet.mockClear()
+  hold(name)
+  pointer(tile(name), 'pointerup', 100)
+  act(() => vi.advanceTimersByTime(500))
+  const { items } = menuSheet.mock.calls.at(-1)[0]
+  act(() => items.find(i => i.label === label).onClick())
+}
 const undo = () => act(() => useUI.getState().runToastAction())
 
 // happy-dom 20.12+ runs Element.animate on its own clock, which fake timers do not move, so the
@@ -69,7 +85,7 @@ const fakeAnimate = () => vi.spyOn(Element.prototype, 'animate').mockImplementat
 beforeEach(() => {
   vi.useFakeTimers()
   fakeAnimate()
-  nav.mockClear(); previewSheet.mockClear(); confirmSheet.mockClear()
+  nav.mockClear(); menuSheet.mockClear(); previewSheet.mockClear(); confirmSheet.mockClear()
   document.documentElement.dir = 'ltr'
   useUI.setState({ sheets: [], toastMsg: '', toastAction: null })
   // happy-dom lays nothing out: a phone's width, so the thresholds mean what they do there.
@@ -84,30 +100,67 @@ afterEach(() => {
 })
 
 describe('the routines list', () => {
-  it('rows stay keyboard buttons that open the routine, with both panes out of reach while shut', () => {
+  it('rows stay keyboard buttons that open the routine to start it', () => {
     mount('routines')
-    expect(swrows()).toHaveLength(3)
-    const r = rowOf('Pull A').querySelector('.item')
+    expect(swrows()).toHaveLength(0)
+    const r = tile('Pull A')
     expect(r.getAttribute('role')).toBe('button')
     expect(r.tabIndex).toBe(0)
     act(() => { r.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
     expect(previewSheet).toHaveBeenLastCalledWith(['b'])
-    click(rowOf('Push A').querySelector('.item'))
+    click(tile('Push A'))
     expect(previewSheet).toHaveBeenLastCalledWith(['a'])
-    const panes = rowOf('Push A').querySelectorAll('.swpane')
-    expect(panes).toHaveLength(2)
-    for (const pane of panes) {
-      expect(pane.getAttribute('aria-hidden')).toBe('true')
-      expect(pane.hasAttribute('inert')).toBe(true)
-      expect(pane.querySelector('button').tabIndex).toBe(-1)
-    }
-    expect(rowOf('Push A').querySelector('.swpane.cp').textContent).toBe('Duplicate')
   })
 
-  it('a long swipe toward the start deletes without a confirm, and Undo puts everything back', () => {
+  it('held on, a routine opens its options without starting or moving', () => {
+    mount('routines')
+    hold('Pull A')
+    expect(menuSheet).toHaveBeenCalledTimes(1)
+    const menu = menuSheet.mock.calls[0][0]
+    expect(menu.title).toBe('Pull A')
+    expect(menu.items.map(i => i.label)).toEqual(['Edit', 'Duplicate', 'Add to favourites', 'Share with a friend', 'Delete'])
+    pointer(tile('Pull A'), 'pointerup', 100)
+    click(tile('Pull A'))
+    expect(previewSheet).not.toHaveBeenCalled()
+    expect(menuSheet).toHaveBeenCalledTimes(1)
+    expect(S().routines.map(r => r.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('let go of right after it lifted opens them too, and so does a right click or the menu key', () => {
+    mount('routines')
+    hold('Legs', HOLD_MS + 20)
+    expect(menuSheet).not.toHaveBeenCalled()
+    pointer(tile('Legs'), 'pointerup', 100)
+    expect(menuSheet).toHaveBeenCalledTimes(1)
+    act(() => { tile('Legs').dispatchEvent(new Event('contextmenu', { bubbles: true, cancelable: true })) })
+    expect(menuSheet).toHaveBeenCalledTimes(2)
+  })
+
+  it('moved after it lifted, it is dragged and no options open; a short tap or a scroll opens none', () => {
+    mount('routines')
+    hold('Legs', HOLD_MS + 20)
+    pointer(tile('Legs'), 'pointermove', 160)
+    act(() => vi.advanceTimersByTime(MENU_MS * 2))
+    pointer(tile('Legs'), 'pointerup', 160)
+    pointer(tile('Push A'), 'pointerdown', 100)
+    pointer(tile('Push A'), 'pointermove', 100, 340)
+    act(() => vi.advanceTimersByTime(HOLD_MS + MENU_MS * 2))
+    pointer(tile('Push A'), 'pointerup', 100, 340)
+    expect(menuSheet).not.toHaveBeenCalled()
+  })
+
+  it('works on the only routine there is, and the star follows', () => {
+    mount('routines', { routines: [routine('a', 'Push A')] })
+    pick('Push A', 'Add to favourites')
+    expect(S().routines[0].fav).toBe(true)
+    pick('Push A', 'Edit')
+    expect(nav).toHaveBeenCalledWith('/plan/r/a')
+  })
+
+  it('Delete goes without a confirm, and Undo puts everything back', () => {
     mount('routines')
     const before = clone(S())
-    swipe(rowOf('Pull A'), 330, 60)
+    pick('Pull A', 'Delete')
     expect(confirmSheet).not.toHaveBeenCalled()
     expect(S().routines.map(r => r.id)).toEqual(['a', 'c'])
     expect(S().week).toEqual({ 1: ['a'], 5: ['c'] })
@@ -121,12 +174,12 @@ describe('the routines list', () => {
     expect(S().routines).toEqual(before.routines)
     expect(S().week).toEqual(before.week)
     expect(S().dayPlan).toEqual(before.dayPlan)
-    expect(rowOf('Pull A')).toBeTruthy()
+    expect(tile('Pull A')).toBeTruthy()
   })
 
-  it('a long swipe toward the end duplicates right below, and stays on the list', () => {
+  it('Duplicate puts a copy right below, and stays on the list', () => {
     mount('routines')
-    swipe(rowOf('Push A'), 100, 330)
+    pick('Push A', 'Duplicate')
     expect(S().routines.map(r => r.name)).toEqual(['Push A', 'Push A (Copy)', 'Pull A', 'Legs'])
     const copy = S().routines[1]
     expect(copy.id).not.toBe('a')
@@ -138,7 +191,7 @@ describe('the routines list', () => {
 
   it('the duplicate’s toast has its own Undo, which takes the copy away again', () => {
     mount('routines')
-    swipe(rowOf('Push A'), 100, 330)
+    pick('Push A', 'Duplicate')
     expect(S().routines).toHaveLength(4)
     expect(useUI.getState().toastAction).toBeTruthy()
     undo()
@@ -164,12 +217,6 @@ describe('the routines list', () => {
     undo()
     expect(S().routines.map(r => r.id)).toEqual(['a', 'b', 'c'])
     expect(S().week[5]).toEqual(['c'])
-  })
-
-  it('is a plain list with the setting off', () => {
-    mount('routines', { wc: { ...DEF.wc, swipeSets: false } })
-    expect(swrows()).toHaveLength(0)
-    expect(host.querySelectorAll('.item.plan-routine')).toHaveLength(3)
   })
 })
 

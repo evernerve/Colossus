@@ -65,27 +65,8 @@ function fit(el: HTMLElement, name: string): void {
   if (id) el.style.setProperty(name, `url(#${id})`)
 }
 
-/** Marks the bars while the page scrolls (data-moving, redesign.css): blurring and bending what passes
- *  under them is drawn anew every frame, which a phone feels. Glass again once the page rests. */
-export function restWhileMoving(win: Window = window, rest = 240): () => void {
-  const doc = win.document
-  let timer = 0, moving = false
-  const mark = (on: boolean) => {
-    moving = on
-    for (const [sel] of BARS) doc.querySelector(sel)?.toggleAttribute('data-moving', on)
-  }
-  const onScroll = () => {
-    if (!moving) mark(true)
-    win.clearTimeout(timer)
-    timer = win.setTimeout(() => mark(false), rest)
-  }
-  win.addEventListener('scroll', onScroll, { passive: true })
-  return () => { win.clearTimeout(timer); mark(false); win.removeEventListener('scroll', onScroll) }
-}
-
 /** Watches for the glass bars and bends the page behind each. Does nothing where it cannot be drawn. */
 export function startGlass(): void {
-  restWhileMoving()
   if (typeof ResizeObserver !== 'function' || !bends(navigator.userAgent)) return
   const calm = (q: string) => window.matchMedia?.(q).matches
   if (calm('(prefers-reduced-transparency: reduce)') || calm('(prefers-reduced-motion: reduce)')) return
