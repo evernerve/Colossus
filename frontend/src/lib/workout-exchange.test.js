@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { applyClaudePlan, parseSet, problemsText, readClaudeAnswer, textForClaude } from './claude-share.ts'
+import { applyPastedWorkout, parseSet, problemsText, readPastedWorkout, compactText } from './workout-exchange.ts'
 import { buildSessionEntries } from './session-start.js'
 import { effectiveRoutineIds } from './history.ts'
 
@@ -21,27 +21,48 @@ const state = over => structuredClone({
 const answer = (block, before = 'Bench moved well.\n```json\n', after = '\n```\nGood luck!') => before + JSON.stringify(block) + after
 const PLAN = { gymplan: 1, template: 'r1', unit: 'kg', note: 'Both sets near 8', exercises: [{ id: '0025', rest: 150, sets: ['40x5w', '62.5x8', '62.5x8'] }] }
 
-describe('textForClaude', () => {
+describe('compactText', () => {
+  it('keeps the logged name of an exercise that has since been deleted', () => {
+    const w = { id: 'w1', d: '2026-12-22', name: 'Push', prs: [], entries: [{ id: 'gone', n: 'My sled', sets: [{ w: 60, r: 8, done: true }] }] }
+    expect(compactText({ unit: 'kg' }, w)).toContain('My sled [gone]\nSets: 60 kg x 8')
+  })
+
   it('has the one workout, set by set, and nothing else', () => {
     const S = state()
-    const text = textForClaude(S, S.workouts[1])
-    expect(text.split('\n')).toHaveLength(3)
-    expect(text).toContain('Colossus workout: Push, 2026-12-22, 62 min, kg\nNote: Slept badly\n')
-    expect(text).toContain('[0025]: 40x5w, 60x8 RIR2, 60x7 F | plan 2x8 at 60 | record | note: grip slipped')
+    const text = compactText(S, S.workouts[1])
+    const [head, bench, ...rest] = text.split('\n\n')
+    expect(rest).toEqual([])
+    expect(head).toBe('Colossus workout: Push\n2026-12-22, 62 min, weights in kg\nNote: Slept badly')
+    expect(bench.split('\n')).toEqual([
+      expect.stringMatching(/^Barbell Bench Press \[0025\], new record$/),
+      'Warm-up: 40 kg x 5',
+      'Sets: 60 kg x 8 (2 reps left), 60 kg x 7 (to failure)',
+      'Planned: 2 x 8 at 60 kg',
+      'Note: grip slipped',
+    ])
     expect(text).not.toMatch(/2026-12-15|Legs|gymplan/)
+  })
+  it('writes rest-pause, effort, set notes, a planned range and a skipped exercise', () => {
+    const entries = [
+      { id: 'a', target: { sets: 3, reps: 10, repsMin: 8, weight: 60 }, sets: [set(60, 8, { type: 'restpause', clusters: [{ r: 3, restSec: 15 }, { r: 2, restSec: 15 }] }), set(60, 8, { rir: 1 }), set(60, 8, { rpe: 8.5, note: 'slow' })] },
+      { id: 'b', sets: [{ w: 20, r: 8, done: false }] },
+    ]
+    const text = compactText(state(), workout(TODAY, 60, { entries }))
+    expect(text).toContain('Sets: 60 kg x 8 (rest-pause, then 3, 2), 60 kg x 8 (1 rep left), 60 kg x 8 (RPE 8.5; "slow")\nPlanned: 3 x 8-10 at 60 kg')
+    expect(text).toMatch(/\[b\]\nSkipped$/)
   })
   it('writes holds, cardio, drops, bodyweight and both sides, and an empty workout', () => {
     const entries = [{ id: 'a', sets: [{ sec: 45, w: 0, done: true }, { min: 20, speed: 10, incline: 2, done: true }, set(20, 8, { type: 'dropset', drops: [{ w: 15, r: 6 }] }), set(0, 12), { done: true, sides: { L: { w: 10, r: 8 }, R: { w: 10, r: 7 } } }] }]
-    expect(textForClaude(state(), workout(TODAY, 60, { entries }))).toContain('45s, 20min 10km/h 2%, 20x8>15x6, bwx12, L10x8/R10x7')
-    expect(textForClaude(state({ unit: 'lb' }), { id: 'x', d: TODAY, name: '', entries: [] })).toBe('Colossus workout: Workout, 2026-12-23, lb')
+    expect(compactText(state(), workout(TODAY, 60, { entries }))).toContain('Sets: 45 s, 20 min 10 km/h 2% incline, 20 kg x 8 (dropped to 15 kg x 6), bodyweight x 12, left 10 kg x 8 / right 10 kg x 7')
+    expect(compactText(state({ unit: 'lb' }), { id: 'x', d: TODAY, name: '', entries: [] })).toBe('Colossus workout: Workout\n2026-12-23, weights in lb')
   })
 })
 
 describe('reading the answer', () => {
   it('finds the block in a whole answer, with curly quotes too, and nothing in other text', () => {
-    expect(readClaudeAnswer(answer(PLAN))).toEqual(PLAN)
-    expect(readClaudeAnswer(answer(PLAN, 'A {brace} first. ').replace(/"/g, '”'))).toEqual(PLAN)
-    for (const x of ['', null, 'nothing here', '{"a":1}', '{"gymplan":1', textForClaude(state(), state().workouts[1])]) expect(readClaudeAnswer(x)).toBeNull()
+    expect(readPastedWorkout(answer(PLAN))).toEqual(PLAN)
+    expect(readPastedWorkout(answer(PLAN, 'A {brace} first. ').replace(/"/g, '”'))).toEqual(PLAN)
+    for (const x of ['', null, 'nothing here', '{"a":1}', '{"gymplan":1', compactText(state(), state().workouts[1])]) expect(readPastedWorkout(x)).toBeNull()
   })
   it('reads sets strictly', () => {
     expect(parseSet('60x8')).toEqual({ weight: 60, reps: 8 })
@@ -53,10 +74,10 @@ describe('reading the answer', () => {
   })
 })
 
-describe('applyClaudePlan', () => {
+describe('applyPastedWorkout', () => {
   it('makes it the next workout at exactly those sets', () => {
     const S = state()
-    const r = applyClaudePlan(S, readClaudeAnswer(answer(PLAN)), NOW)
+    const r = applyPastedWorkout(S, readPastedWorkout(answer(PLAN)), NOW)
     expect(r).toMatchObject({ created: false, routine: { id: 'r1' }, target: { note: 'Both sets near 8' } })
     expect(effectiveRoutineIds(S, TODAY, TODAY)).toEqual(['r1'])
     const [bench, press] = buildSessionEntries({ ...S, active: { d: TODAY } }, S.routines[0])
@@ -66,7 +87,7 @@ describe('applyClaudePlan', () => {
   })
   it('converts pounds, and makes a new template for other exercises', () => {
     const S = state()
-    const r = applyClaudePlan(S, { gymplan: 1, new: 'Pull', unit: 'lb', exercises: [{ id: '0025', sets: ['45x5w', '100x8', '100x8'] }] }, NOW)
+    const r = applyPastedWorkout(S, { gymplan: 1, new: 'Pull', unit: 'lb', exercises: [{ id: '0025', sets: ['45x5w', '100x8', '100x8'] }] }, NOW)
     expect(r.created).toBe(true)
     expect(S.routines).toHaveLength(3)
     const [e] = buildSessionEntries({ ...S, active: { d: TODAY } }, S.routines[2])
@@ -74,22 +95,22 @@ describe('applyClaudePlan', () => {
   })
   it('takes a template by its name, and says what there is when it does not know one', () => {
     const S = state()
-    expect(applyClaudePlan(S, { ...PLAN, template: ' push ' }, NOW).routine.id).toBe('r1')
-    expect(problemsText(applyClaudePlan(state(), { ...PLAN, template: 'Pull' }, NOW).problems)).toContain('There are: Push, Legs')
-    expect(problemsText(applyClaudePlan(state(), { ...PLAN, exercises: [{ id: '0043', sets: ['80x5'] }] }, NOW).problems)).toMatch(/"Push" holds: .*\[0025\]/)
+    expect(applyPastedWorkout(S, { ...PLAN, template: ' push ' }, NOW).routine.id).toBe('r1')
+    expect(problemsText(applyPastedWorkout(state(), { ...PLAN, template: 'Pull' }, NOW).problems)).toContain('There are: Push, Legs')
+    expect(problemsText(applyPastedWorkout(state(), { ...PLAN, exercises: [{ id: '0043', sets: ['80x5'] }] }, NOW).problems)).toMatch(/"Push" holds: .*\[0025\]/)
     const twice = state(); twice.routines[1].name = 'Push'
-    expect(applyClaudePlan(twice, { ...PLAN, template: 'Push' }, NOW).problems[0].problem).toContain('more than one')
+    expect(applyPastedWorkout(twice, { ...PLAN, template: 'Push' }, NOW).problems[0].problem).toContain('more than one')
   })
   it('uses the template a new one made before, and refuses the name with other exercises', () => {
     const S = state()
     const plan = { gymplan: 1, new: 'Pull', unit: 'kg', exercises: [{ id: '0025', sets: ['40x8'] }, { id: '0043', sets: ['60x5'] }] }
-    const first = applyClaudePlan(S, plan, NOW)
-    const again = applyClaudePlan(S, plan, NOW + 1000)
+    const first = applyPastedWorkout(S, plan, NOW)
+    const again = applyPastedWorkout(S, plan, NOW + 1000)
     expect(again.created).toBe(false)
     expect(again.routine.id).toBe(first.routine.id)
     expect(again.target.ex).toEqual(first.target.ex)
     expect(S.routines).toHaveLength(3)
-    expect(applyClaudePlan(S, { ...plan, exercises: plan.exercises.slice(0, 1) }, NOW).problems).toHaveLength(1)
+    expect(applyPastedWorkout(S, { ...plan, exercises: plan.exercises.slice(0, 1) }, NOW).problems).toHaveLength(1)
   })
   it('refuses anything that does not fit, whole, and says why', () => {
     const bad = [
@@ -101,7 +122,7 @@ describe('applyClaudePlan', () => {
     ]
     for (const plan of bad) {
       const S = state()
-      const r = applyClaudePlan(S, plan, NOW)
+      const r = applyPastedWorkout(S, plan, NOW)
       expect(r.problems?.length, JSON.stringify(plan)).toBeGreaterThan(0)
       expect(S).toEqual(state())
       expect(problemsText(r.problems)).toContain('- ')

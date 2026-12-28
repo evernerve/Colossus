@@ -29,7 +29,7 @@ describe('planNextWorkout', () => {
       expect(effectiveRoutineIds(S, d, d)).toEqual(['r1'])
       const e = opening(S, d)
       expect(e[0].sets.map(s => [s.w, s.r, s.phase === 'warmup'])).toEqual([[40, 5, true], [62.5, 8, false], [62.5, 8, false]])
-      expect(e[0].sessionTarget).toEqual({ id, by: 'Claude' })
+      expect(e[0].sessionTarget).toEqual({ id })
       expect(e[1].sessionTarget).toBeUndefined()
     }
     expect(opening(S, '2027-01-07')[0].sessionTarget).toBeUndefined()

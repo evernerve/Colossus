@@ -1,23 +1,24 @@
-# Copy for Claude, paste from Claude
+# Copy and paste workouts
 
-The training log stays on the phone. The user carries one workout at a time to Claude, and gets the
-next one back as a file or as text. The app sends nothing.
+The training log stays on the phone. One workout at a time goes out as short text, to a coach or an
+AI chat, and the next one comes back as a file or as text. The app sends nothing itself.
 
-1. History, the **...** on a workout (or Workout options in its sheet), **Copy for Claude**: that one
-   workout as text.
-2. Paste it in a chat with Claude. The text has no instructions: Claude needs to know this page.
-3. Open the `.colossus` file Claude answers with, and the workout starts. Or copy the answer and use
-   the paste button beside **Start an empty workout**: the app shows the workout, and
-   **Save as next workout** keeps it for whenever you train next (14 days) or for its date.
+1. History, the **...** on a workout (or Workout options in its sheet), **Copy as text**
+   under Share.
+2. Paste it wherever the next workout is made. The text has no instructions: whoever answers needs
+   to know this page.
+3. Open the `.colossus` file that comes back, and the workout starts. Or copy the answer and use
+   **Paste workout**, the small button beside **Start an empty workout**: the app shows the workout,
+   and **Save as next workout** keeps it for whenever you train next (14 days) or for its date.
 
-Settings → Workout → **Buttons for Claude** hides both.
+Settings → Workout → **Paste workout** hides that button. **Copy as text** and workout files work either way.
 
 ## As a file (Android)
 
-Tap the file, or share it to Colossus: the workout starts at once, without the check-in or weigh-in, whether or not the buttons are shown.
+Tap the file, or share it to Colossus: the workout starts at once, without the check-in or weigh-in, whether or not the paste button is shown.
 
 - The file holds the JSON object below and is named like `push-day.colossus`. Text around the object does
-  no harm, so sharing Claude's whole answer as text works too. At most 256 KB.
+  no harm, so sharing a whole chat answer as text works too. At most 256 KB.
 - With a `date` other than today it is saved for that day instead of started.
 - Opening the same file again works: a template it made is used again, not made twice, and while
   that workout is running the app goes back to it.
@@ -27,26 +28,32 @@ Tap the file, or share it to Colossus: the workout starts at once, without the c
   `.colossus`, so most apps call it "a file" (octet-stream), which few apps besides Colossus open. An
   app that calls it text or JSON can still offer others. Android remembers "Always" per type.
 - Colossus also takes JSON, plain text and unnamed files. One without a workout in it only says so.
-- An app that cannot open the file: save it, then **Paste from Claude → Pick a file**.
+- An app that cannot open the file: save it, then **Paste workout → Pick a file**.
 
 `WorkoutFilePlugin.java` reads what Android hands over, `frontend/src/lib/workout-file.js` listens,
-and `openWorkoutText` in `ClaudeShare.jsx` starts it.
+and `openWorkoutText` in `WorkoutPaste.jsx` starts it.
 
-Code: `frontend/src/lib/claude-share.ts` (both formats), `frontend/src/lib/next-workout.ts` (saving),
-`frontend/src/components/ClaudeShare.jsx` (the buttons and the sheet).
+Code: `frontend/src/lib/workout-exchange.ts` (both formats), `frontend/src/lib/next-workout.ts` (saving),
+`frontend/src/components/WorkoutPaste.jsx` (the buttons and the sheet).
 
 ## What the copied text holds
 
 ```
-Colossus workout: Push, 2026-12-22, 62 min, kg
+Colossus workout: Push
+2026-12-22, 62 min, weights in kg
 Note: Slept badly
-Barbell Bench Press [0025]: 40x5w, 60x8 RIR2, 60x7 F | plan 2x8 at 60 | record | note: grip slipped
+
+Barbell Bench Press [0025], new record
+Warm-up: 40 kg x 5
+Sets: 60 kg x 8 (2 reps left), 60 kg x 7 (to failure)
+Planned: 2 x 8 at 60 kg
+Note: grip slipped
 ```
 
 One workout and nothing else: done sets with warm-ups, what was planned, records, notes, length.
 
-`60x8` is weight x reps in the unit on the first line. `bw` bodyweight, `w` warm-up, `F` to failure,
-`RIR2` / `RPE8` effort, `20x8>15x6` a drop set, `L10x8/R10x7` both sides, `[0025]` an exercise id.
+A set is weight x reps, a plan is sets x reps. In brackets after a set: reps left or RPE, to failure,
+drops, rest-pause and the set's own note. `[0025]` is the exercise's id, for the answer.
 
 ## The answer
 

@@ -39,7 +39,7 @@ import { dayPick, setDayPick } from './day-pick.ts'
 const routineIdsOf = w => (Array.isArray(w?.routineIds) ? w.routineIds : (w?.routineId ? [w.routineId] : []))
 const dayAfter = iso => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + 1); return isoOf(d) }
 
-/** A one-session queue pasted from Claude (next-workout.ts): no schedule of its own, the week stays. */
+/** A one-session queue pasted in (next-workout.ts): no schedule of its own, the week stays. */
 export const isNextWorkout = q => q?.nextWorkout === true
 
 /** 'rotation' while a usable live queue exists, or once chosen with nothing built yet (S.scheduleMode). */
