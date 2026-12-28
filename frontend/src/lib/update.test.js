@@ -14,10 +14,11 @@ describe('updateRepo', () => {
 
 describe('Colossus releases', () => {
   it('go by their number, not by openGym\'s version', () => {
-    expect(colossusUpdate('colossus-1.4.7-3', '1.4.7+2')).toEqual({ latestVersion: '1.4.7+3', hasUpdate: true })
-    expect(colossusUpdate('colossus-1.4.7-10', '1.4.7+9').hasUpdate).toBe(true)
-    expect(colossusUpdate('colossus-1.4.7-3', '1.4.7+3').hasUpdate).toBe(false)
-    expect(colossusUpdate('colossus-1.5.0-3', '1.4.7+4').hasUpdate).toBe(false)
+    expect(colossusUpdate('colossus-3.0.0-3', '1.4.7+2')).toEqual({ latestVersion: '3', hasUpdate: true })
+    expect(colossusUpdate('colossus-1.4.7-2', '1.4.7+1')).toEqual({ latestVersion: '2', hasUpdate: true })
+    expect(colossusUpdate('colossus-10.0.0-10', '1.4.7+9').hasUpdate).toBe(true)
+    expect(colossusUpdate('colossus-3.0.0-3', '1.4.7+3').hasUpdate).toBe(false)
+    expect(colossusUpdate('colossus-3.0.0-3', '1.4.7+4').hasUpdate).toBe(false)
     expect(colossusUpdate('colossus-1.4.7-1', '1.4.7').hasUpdate).toBe(true)   // a test build
   })
   it('no other tag is one', () => {
@@ -28,13 +29,13 @@ describe('Colossus releases', () => {
     expect(releaseNotes(null)).toEqual([])
   })
   it('the personal build is offered its APK and checksum; asking afresh asks GitHub again', async () => {
-    const name = 'Colossus-1.4.7-900000.apk', original = globalThis.fetch
-    globalThis.fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ tag_name: 'colossus-1.4.7-900000', body: '- One',
+    const name = 'Colossus-900000.apk', original = globalThis.fetch
+    globalThis.fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ tag_name: 'colossus-900000.0.0-900000', body: '- One',
       assets: [name, name + '.sha256'].map(n => ({ name: n, browser_download_url: 'https://x/' + n })) }) }))
     setUpdaterBuild(true); resetUpdateCheck()
     try {
       const info = await checkForUpdate()
-      expect(info).toMatchObject({ hasUpdate: true, latestVersion: '1.4.7+900000', apkUrl: 'https://x/' + name, hashUrl: 'https://x/' + name + '.sha256', notes: ['One'] })
+      expect(info).toMatchObject({ hasUpdate: true, latestVersion: '900000', apkUrl: 'https://x/' + name, hashUrl: 'https://x/' + name + '.sha256', notes: ['One'] })
       await checkForUpdate()
       expect(globalThis.fetch).toHaveBeenCalledTimes(1)
       await checkForUpdate({ fresh: true })

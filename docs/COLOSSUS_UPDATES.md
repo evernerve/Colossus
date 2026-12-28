@@ -30,12 +30,18 @@ gh api -X POST repos/evernerve/openGym/actions/workflows/test.yml/dispatches -f 
 ```
 
 When every test has passed, `colossus-release.yml` builds the `personal` debug APK, checks it
-(`scripts/android/check-personal.sh`) and publishes it as `colossus-<openGym version>-<number>`.
+(`scripts/android/check-personal.sh`) and publishes it as Colossus 3.
 
+- The number is Colossus's version: the app shows v3, the file is `Colossus-3.apk`. openGym's version
+  it is built on stays in `frontend/package.json` and in the release's text. Releases 1 and 2 still
+  showed both (1.4.7+2).
+- The tag is `colossus-3.0.0-3`. Keep that shape: the updater in the installed apps takes no other tag
+  for an update, and reads only the last number.
 - The number must go up. The version code is 100000 + the number, and Android refuses a lower one: the
   `opengym-offline-debug-apk` of the Tests workflow (20059) no longer installs over a release.
-- Always the committed `debug.keystore` and the package `com.evernerve.colossus.offline.test`. With
-  another key or package Android will not update the app that holds the workouts.
+- Always the committed `debug.keystore` and the package `com.evernerve.colossus.offline.test`, which
+  nobody sees: the app is called Colossus. With another key or package Android will not update the
+  app that holds the workouts.
 
 ## Trying a build without a release
 

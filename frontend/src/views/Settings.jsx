@@ -1,5 +1,5 @@
 import LayoutOptions from '../components/LayoutOptions.jsx'
-import { APP_NAME } from '../lib/app-name.ts'
+import { APP_NAME, versionLabel } from '../lib/app-name.ts'
 import { showsDashboard } from '../lib/trainer-api.js'
 import { recordHintsOn } from '../lib/set-records.js'
 import { setRecoveryHint } from '../lib/recovery-hint.js'
@@ -526,7 +526,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     coach: () => (coachLocal?.mode === 'server' ? t('Your server') : coachLocal?.mode === 'byok' ? t('Your API key') : t('Off')),
     data: () => '',
     integrations: () => '',
-    about: () => 'v' + __APP_VERSION__,
+    about: () => 'v' + versionLabel(__APP_VERSION__),
     watch: () => '',
     wear: () => '',
     garmin: () => '',
@@ -1343,23 +1343,24 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       <Section footer={MOBILE ? (selfUpdate ? t('Releases are checked on GitHub. The download is verified against its checksum before the installer opens.') : offline ? t('openGym Offline never checks for updates, it can’t. New versions come from wherever you got this one.') : fdroid ? t('F-Droid installs the updates for this build.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.')}>
         {/* The sideloaded APK comes in three kinds that differ only in the animations built in
             (lib/apk-variant.js): which one this is, so nobody has to guess from the file size. */}
-        <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={'v' + __APP_VERSION__}
+        <Row icon="info" iconTint="var(--grey)" title={t('Version')} value={'v' + versionLabel(__APP_VERSION__)}
           subtitle={MOBILE && selfUpdate ? t('{0} APK, animations at {1} px', VARIANT_NAMES[APK_VARIANT], BUILTIN_PX) : offline ? t('openGym Offline, no internet permission') : undefined} />
         {MOBILE
           ? selfUpdate && <Row icon="download" iconTint="var(--green)"
               title={updateInfo?.hasUpdate ? t('Update to openGym v{0}', updateInfo.latestVersion) : t('Check for updates')}
-              subtitle={checking ? t('Checking…') : t('You have v{0}', __APP_VERSION__)}
+              subtitle={checking ? t('Checking…') : t('You have v{0}', versionLabel(__APP_VERSION__))}
               accessory="chevron"
               onClick={() => (updateInfo?.hasUpdate ? onUpdateRowClick() : checkNow())} />
           : <Row icon="download" iconTint="var(--green)" title={t('Get the Android app')}
               subtitle={t('Download the APK from opengym.ch')} accessory="chevron"
               onClick={() => window.open('https://opengym.ch/#download', '_blank', 'noopener')} />}
       </Section>
-      {/* The notes the app showed once after this update (components/WhatsNew.jsx), to read again. */}
-      <Section>
+      {/* The notes the app showed once after this update (components/WhatsNew.jsx), to read again.
+          They are openGym's, by its version: a Colossus release has its own, shown before it updates. */}
+      {!updaterBuild() && <Section>
         <Row icon="sparkles" iconTint="var(--orange)" title={t('What’s new in this version')} accessory="chevron"
           onClick={() => openWhatsNew()} />
-      </Section>
+      </Section>}
       {/* Report a problem (#1482): GitHub's bug form with the version and the device filled in
           (lib/bug-report.js). Only a link: the app sends nothing, and nothing from the profile. */}
       <Section footer={t('Opens the bug form on GitHub with your app version and device filled in. The app sends nothing itself.')}>
@@ -1422,7 +1423,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           build there is no address bar and no about box, so without this there is no way to tell
           which build you are running, or whether an update actually installed. */}
       <div className="dim small sp-version">
-        {APP_NAME} v{__APP_VERSION__}, {t('based on openGym by Duarte Santos')}<br />
+        {APP_NAME} v{versionLabel(__APP_VERSION__)}, {t('based on openGym by Duarte Santos')}<br />
         {t('free & open source (AGPL v3)')}<br />
         <a href="https://github.com/evernerve/openGym" target="_blank" rel="noopener"><span>{t('Source code')}</span></a><br />
         {/* Attribution the media licence asks for word for word (agreement §8c), so it is not translated.
@@ -1594,7 +1595,7 @@ function SettingsRoot({ ctx, preview, open, user, sync, home, go, entryKey }) {
             accessory="chevron" onClick={() => nav('/assistants')} className="sp-root-row" />}
         </Section>
       ))}
-      <div className="dim small sp-version">{APP_NAME} v{__APP_VERSION__}</div>
+      <div className="dim small sp-version">{APP_NAME} v{versionLabel(__APP_VERSION__)}</div>
     </>}
   </div>
 }

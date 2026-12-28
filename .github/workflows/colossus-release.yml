@@ -1,7 +1,7 @@
 # Colossus as a GitHub release, which the app then offers under Settings → About & updates
 # (docs/COLOSSUS_UPDATES.md). Called by the Tests workflow, once everything passed, when that was run
-# by hand with a release number. Tagged colossus-1.4.7-3: openGym's version it is built on, then the
-# release's own number, one higher every time.
+# by hand with a release number, one higher every time. That number is Colossus's version. The tag says
+# it twice, colossus-3.0.0-3: apps from releases 1 and 2 only take a tag of that shape for an update.
 name: Colossus release
 
 on:
@@ -30,11 +30,10 @@ jobs:
       - name: It is the next number
         run: |
           [[ "$BUILD" =~ ^[1-9][0-9]{0,5}$ ]] || { echo "::error::$BUILD is not a release number"; exit 1; }
-          version=$(node -p "require('./frontend/package.json').version")
           last=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft | not) | .tag_name' | sed -nE 's/^colossus-.*-([0-9]+)$/\1/p' | sort -n | tail -1)
           [ "$BUILD" -gt "${last:-0}" ] || { echo "::error::release $last is already out, $BUILD is not newer"; exit 1; }
-          echo "TAG=colossus-$version-$BUILD" >> "$GITHUB_ENV"
-          echo "APK=Colossus-$version-$BUILD.apk" >> "$GITHUB_ENV"
+          echo "TAG=colossus-$BUILD.0.0-$BUILD" >> "$GITHUB_ENV"
+          echo "APK=Colossus-$BUILD.apk" >> "$GITHUB_ENV"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
@@ -62,11 +61,12 @@ jobs:
       - name: Publish
         run: |
           printf '%s\n' "$NOTES" > notes.md
+          opengym=$(node -p "require('./frontend/package.json').version")
           cat >> notes.md <<END
 
           Install $APK on Android. The app checks for the next one under Settings, About & updates.
 
-          Colossus is a modified openGym (© Duarte Santos, AGPL-3.0) for private, non-commercial use, not connected with openGym's author. Source: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA
+          Colossus $BUILD is a modified openGym $opengym (© Duarte Santos, AGPL-3.0) for private, non-commercial use, not connected with openGym's author. Source: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA
 
           Exercise animations © Aliaksandr Makatserchyk, Gym visual, gymvisual.com: not covered by the AGPL and not free to reuse. See NOTICE.md.
           END

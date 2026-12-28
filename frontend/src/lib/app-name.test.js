@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { withAppName } from './app-name.ts'
+import { withAppName, versionLabel } from './app-name.ts'
 import { shownWords } from './en-words.ts'
 import { t, setShownWords, _setLangState } from './i18n-core.ts'
 
@@ -29,5 +29,15 @@ describe('the name on screen', () => {
   })
   it('leaves a name somebody typed alone', () => {
     expect(t('Hello {0}', 'openGym')).toBe('Hello openGym')
+  })
+})
+
+describe('versionLabel', () => {
+  it('a Colossus release shows its own number, not openGym\'s version', () => {
+    expect(versionLabel('1.4.7+3')).toBe('3')
+    expect(versionLabel('1.4.7+12')).toBe('12')
+  })
+  it('a build without a release number shows what it has', () => {
+    for (const v of ['1.4.7', '1.4.7+2026-09-18.2', 'test']) expect(versionLabel(v)).toBe(v)
   })
 })

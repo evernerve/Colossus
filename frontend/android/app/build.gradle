@@ -17,6 +17,8 @@ android {
         // Its own line: wear/build.gradle and the release scripts read the plain one above.
         if (project.hasProperty('colossusBuild')) versionCode(100000 + (project.property('colossusBuild') as int))
         versionName "1.4.7"
+        // A Colossus release is named by its number alone. On its own line for the same readers.
+        if (project.hasProperty('colossusBuild')) versionName(project.property('colossusBuild') as String)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -54,8 +56,8 @@ android {
         }
         debug {
             // Test build installs side-by-side with the real app: its own applicationId, so both
-            // can live on one device. The name/icon label is overridden by the debug resource
-            // overlay in src/debug/res. The release build (the "real" app) is untouched.
+            // can live on one device. Colossus on the phone is this build type, so it has the app's
+            // plain name, and ".test" has to stay: under another id Android installs a second, empty app.
             applicationIdSuffix ".test"
         }
     }
