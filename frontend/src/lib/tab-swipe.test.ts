@@ -63,6 +63,13 @@ describe('installTabSwipe', () => {
     swipe('slider', -innerWidth * 0.6)
     expect(taps).not.toHaveBeenCalled()
   })
+  it('leaves no timer or guard behind when it is taken away', () => {
+    vi.useFakeTimers()
+    swipe('text', -innerWidth * 0.6)
+    stop()
+    expect(vi.getTimerCount()).toBe(0)
+    vi.useRealTimers()
+  })
   it('does nothing past the last tab, behind a sheet, or on a page inside a tab', () => {
     const tabs = document.querySelectorAll('#tabbar button')
     tabs[1]!.classList.remove('on'); tabs[2]!.classList.add('on')

@@ -36,9 +36,9 @@ function scrollsSideways(el: Element | null, page: Element, win: Window): boolea
 
 /** The page let go of leaves the way it was going while the new one slides in beside it. React takes it
  *  out of the document; it is put back, as it was, in a layer of its own for the length of the slide. */
-function carryOut(page: HTMLElement, dx: number, win: Window): void {
+function carryOut(page: HTMLElement, dx: number, win: Window): () => void {
   const doc = win.document, app = page.parentElement, root = doc.documentElement, y = win.scrollY
-  if (!app) return
+  if (!app) return () => {}
   root.style.setProperty('--swiped', `${dx}px`)      // where the new page starts (index.css viewpush)
   const box = doc.createElement('div'), inner = doc.createElement('div')
   box.className = 'slide-copy swiped'
@@ -58,13 +58,14 @@ function carryOut(page: HTMLElement, dx: number, win: Window): void {
   })
   seen.observe(app, { childList: true })
   const late = win.setTimeout(done, 1500)
+  return done
 }
 
 interface Drag { x: number; y: number; page: HTMLElement; before: HTMLElement | null; after: HTMLElement | null; rtl: boolean; on: boolean; dx: number; v: number; lastX: number; lastT: number }
 
 export function installTabSwipe(win: Window = window): () => void {
   const doc = win.document
-  let g: Drag | null = null
+  let g: Drag | null = null, freeClick = () => {}, endSlide = () => {}
   const still = () => doc.documentElement.classList.contains('reduce-motion') || !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   const onStart = (e: TouchEvent) => {
@@ -105,9 +106,11 @@ export function installTabSwipe(win: Window = window): () => void {
     page.style.willChange = ''
     // The click a swipe can leave behind must not press what the finger started on.
     const eat = (e: Event) => { if (e.isTrusted) { e.stopPropagation(); e.preventDefault() } }
+    freeClick()
     win.addEventListener('click', eat, { capture: true })
-    win.setTimeout(() => win.removeEventListener('click', eat, { capture: true }), 80)
-    if (to) { if (!still()) carryOut(page, dx, win); to.click(); return }
+    const timer = win.setTimeout(() => freeClick(), 80)
+    freeClick = () => { win.clearTimeout(timer); win.removeEventListener('click', eat, { capture: true }) }
+    if (to) { endSlide(); if (!still()) endSlide = carryOut(page, dx, win); to.click(); return }
     page.style.transform = ''
     if (dx && !still()) page.animate?.([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.32,.72,0,1)' })
   }
@@ -122,7 +125,7 @@ export function installTabSwipe(win: Window = window): () => void {
   doc.addEventListener('touchend', onEnd)
   doc.addEventListener('touchcancel', onCancel)
   return () => {
-    drop()
+    drop(); freeClick(); endSlide()
     doc.removeEventListener('touchstart', onStart)
     doc.removeEventListener('touchend', onEnd)
     doc.removeEventListener('touchcancel', onCancel)
