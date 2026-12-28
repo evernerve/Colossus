@@ -26,7 +26,28 @@ it('keeps the order only on Done, a superset as one line', async () => {
   await act(async () => rows[1].querySelector('.lay-grip').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })))
   expect(onDone).not.toHaveBeenCalled()
   await act(async () => button('Done').click())
-  expect(onDone).toHaveBeenCalledWith([1, 0])
+  expect(onDone).toHaveBeenCalledWith([[1, 2], [0]])
+})
+
+it('makes a superset of an exercise dropped onto another, and takes it apart again', async () => {
+  const { onDone } = await show()
+  const rows = () => [...document.querySelectorAll('.wk-order-r')]
+  rows().forEach((row, i) => { row.getBoundingClientRect = () => ({ top: i * 60, bottom: i * 60 + 60, height: 60, left: 0, right: 300, width: 300 }) })
+  const fire = (type, y) => act(async () => { rows()[0].querySelector('.lay-grip').dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, button: 0, clientX: 280, clientY: y })) })
+  await fire('pointerdown', 30)
+  await fire('pointermove', 60)
+  expect(rows().some(x => x.hasAttribute('data-join'))).toBe(false)
+  await fire('pointermove', 88)
+  expect(rows()[1].hasAttribute('data-join')).toBe(true)
+  expect(rows()[0].textContent).toContain('Superset with')
+  await fire('pointerup', 88)
+  expect(rows()).toHaveLength(1)
+  await act(async () => button('Done').click())
+  expect(onDone).toHaveBeenLastCalledWith([[1, 2, 0]])
+  await new Promise(done => setTimeout(done, 450))   // the tap of the release is swallowed until then
+  await act(async () => document.querySelector('.wk-order-x').click())
+  await act(async () => button('Done').click())
+  expect(onDone).toHaveBeenLastCalledWith([[1], [2], [0]])
 })
 
 it('stays open when the finger that opened it is lifted; Cancel and Back leave it', async () => {

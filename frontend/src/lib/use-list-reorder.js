@@ -15,6 +15,8 @@ import { dropReleaseTap } from './use-hold.js'
 //     last row it meets a soft edge instead of a wall. A buzz each time it changes places.
 //   - A list with a menu for its rows (`onHold(i)`) opens it for a row held on without being moved, or let
 //     go of where it was lifted. A right click and a keyboard's menu key open it too.
+//   - A list whose rows can be put together (`onJoin(from, onto)`): held over the middle of another
+//     row, that row stays where it is and says so (`onto(i)`), and letting go joins the two.
 //   - Letting go glides it into its slot (FLIP from where it is on screen), the frame the move
 //     lands in runs without transitions, and the tap a release would fire is swallowed.
 //   - Escape, a second finger or the app going to the background put it back.
@@ -35,6 +37,8 @@ export const HOLD_MS = 320
 export const SLOP = 8
 export const MENU_MS = 230      // after the lift, for a row that has a menu
 export const SLIDE_MS = 180
+/** How near its middle counts as on a row, for a list whose rows can be joined. */
+export const joinZone = height => Math.min(40, height * 0.25)
 export const FLIP_MS = 260
 export const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'
 
@@ -56,7 +60,7 @@ export const nearestSlot = (rects, from, dx, dy) => {
 }
 const sideBySide = rects => rects.some((r, k) => k > 0 && r.width > 0 && Math.abs(r.top - rects[k - 1].top) < 1 && Math.abs(r.left - rects[k - 1].left) >= r.width / 2)
 
-export function useListReorder(count, onMove, onHold = null) {
+export function useListReorder(count, onMove, onHold = null, onJoin = null) {
   const listRef = useRef(null)
   const gesture = useRef(null)
   const hold = useRef(null)
@@ -65,6 +69,8 @@ export function useListReorder(count, onMove, onHold = null) {
   onMoveRef.current = onMove
   const onHoldRef = useRef(onHold)
   onHoldRef.current = onHold
+  const onJoinRef = useRef(onJoin)
+  onJoinRef.current = onJoin
   // { from, to, dy, stride } while a row is held; { quiet: true } for the frame a move lands in.
   const [drag, setDrag] = useState(null)
   const tops = useRef(new Map())
@@ -142,19 +148,26 @@ export function useListReorder(count, onMove, onHold = null) {
     // takes: with rows of every height (an exercise below a tall superset, a superset above a
     // short exercise) lining up the tops or the bottoms alone can leave it short.
     const held0 = g.rects[g.from], first = g.rects[0], last = g.rects[g.rects.length - 1]
-    const top = Math.min(first.top - held0.top, first.bottom - held0.bottom)
-    const bottom = Math.max(last.top - held0.top, last.bottom - held0.bottom)
+    const zone = r => (onJoinRef.current ? joinZone(r.height) : 0)
+    const top = Math.min(first.top - held0.top, first.bottom - held0.bottom) - zone(first)
+    const bottom = Math.max(last.top - held0.top, last.bottom - held0.bottom) + zone(last)
     const band = x => (x * 60) / (60 + Math.abs(x))
     let dy = g.y - g.y0 + (scrollOf(g.host) - g.scroll0)
     if (dy < top) dy = top + band(dy - top)
     else if (dy > bottom) dy = bottom + band(dy - bottom)
     const held = g.rects[g.from]
     const mid = held.top + held.height / 2 + dy
-    // The new index is how many of the other rows now sit above the held row's middle.
-    const to = g.rects.reduce((n, r, k) => n + (k !== g.from && r.top + r.height / 2 < mid ? 1 : 0), 0)
-    if (to !== g.to) vibrate(6)
+    // The new index is how many of the other rows now sit above the held row's middle. Where rows can
+    // be joined, one makes room only once its middle is passed for good: until then the two are joined.
+    const past = (r, k) => r.top + r.height / 2 + (k > g.from ? zone(r) : -zone(r))
+    const to = g.rects.reduce((n, r, k) => n + (k !== g.from && past(r, k) < mid ? 1 : 0), 0)
+    const near = onJoinRef.current ? g.rects.findIndex((r, k) => k !== g.from && Math.abs(r.top + r.height / 2 - mid) <= zone(r)) : -1
+    const onto = near < 0 ? null : near
+    if (onto !== g.onto && onto != null) vibrate(14)
+    else if (to !== g.to) vibrate(6)
     g.to = to
-    setDrag({ from: g.from, to, dy, stride: g.stride })
+    g.onto = onto
+    setDrag({ from: g.from, to, onto, dy, stride: g.stride })
   }
 
   const tick = () => {
@@ -179,7 +192,7 @@ export function useListReorder(count, onMove, onHold = null) {
     const stride = Number.isFinite(gap) && rects[i].height > 0 ? rects[i].height + Math.max(0, gap)
       : rects.length > 1 ? Math.abs(rects[1].top - rects[0].top) || rects[0].height : rects[0].height
     const host = scrollHostFor(listRef.current)
-    gesture.current = { id: pointerId, el, row: rows[i], from: i, to: i, y0: y, y, x0: x, x, grid: sideBySide(rects), rects, stride, host, scroll0: scrollOf(host), frame: null }
+    gesture.current = { id: pointerId, el, row: rows[i], from: i, to: i, onto: null, y0: y, y, x0: x, x, grid: sideBySide(rects), rects, stride, host, scroll0: scrollOf(host), frame: null }
     // The lifted look (index.css [data-held]): the same shadow on every list.
     rows[i].setAttribute('data-held', '')
     // A bottom sheet the list sits in, and a row's swipe, read this and leave the finger alone.
@@ -215,7 +228,8 @@ export function useListReorder(count, onMove, onHold = null) {
     // Where every row is on screen right now is where the landing animation starts from.
     tops.current = measure()
     setDrag({ quiet: true })
-    if (commit && g.to !== g.from) onMoveRef.current(g.from, g.to)
+    if (commit && g.onto != null) onJoinRef.current?.(g.from, g.onto)
+    else if (commit && g.to !== g.from) onMoveRef.current(g.from, g.to)
     const done = () => setDrag(d => (d && d.quiet ? null : d))
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(done))
     else setTimeout(done, 32)
@@ -326,14 +340,14 @@ export function useListReorder(count, onMove, onHold = null) {
       const a = drag.rects[i], b = drag.rects[i + step]
       return { transform: a && b && step ? `translate(${b.left - a.left}px,${b.top - a.top}px)` : 'translateY(0)', transition: slide }
     }
-    if (i === drag.from) return { transform: `translateY(${drag.dy}px)`, scale: '1.02', zIndex: 2, position: 'relative', transition: 'none' }
+    if (i === drag.from) return { transform: `translateY(${drag.dy}px)`, scale: drag.onto == null ? '1.02' : '.94', zIndex: 2, position: 'relative', transition: 'scale .16s' }
     if (drag.from < drag.to && i > drag.from && i <= drag.to) return { transform: `translateY(${-drag.stride}px)`, transition: slide }
     if (drag.to < drag.from && i >= drag.to && i < drag.from) return { transform: `translateY(${drag.stride}px)`, transition: slide }
     return { transform: 'translateY(0)', transition: slide }
   }
 
   const live = drag && !drag.quiet ? drag : null
-  return { listRef, drag: live, handle, press, lift, rowStyle, held: i => !!live && i === live.from, lifted: () => !!gesture.current }
+  return { listRef, drag: live, handle, press, lift, rowStyle, held: i => !!live && i === live.from, onto: i => live?.onto === i, joining: live?.onto != null, lifted: () => !!gesture.current }
 }
 
 /** `list` with the entry at `from` moved to index `to` (a new array). */

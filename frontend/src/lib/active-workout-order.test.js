@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry, moveActiveWorkoutUnitTo, orderActiveWorkoutUnits } from './active-workout-order.js'
+import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry, moveActiveWorkoutUnitTo, arrangeActiveWorkout } from './active-workout-order.js'
 import { supersetFlowStep } from './supersetFlow.js'
 import { supersetUnits } from './history.ts'
 import { LANGS, DERIVED_LOCALES } from './i18n-core.ts'
@@ -217,18 +217,43 @@ describe('moveActiveWorkoutUnitTo (hold and drag in the live list)', () => {
   })
 })
 
-describe('the whole order at once (the list a held exercise opens)', () => {
+describe('the order and the supersets at once (the list a held exercise opens)', () => {
   const workout = () => ({ cur: 2, entries: [{ id: 'a' }, { id: 'b', sg: 's' }, { id: 'c', sg: 's' }, { id: 'd' }] })
+  const shape = active => supersetUnits(active.entries).map(u => u.map(i => active.entries[i].id).join('+')).join(' ')
   it('puts the units in the new order, supersets whole, the current exercise still current', () => {
     const active = workout()
-    expect(orderActiveWorkoutUnits(active, [2, 0, 1])).toEqual({ indices: [3, 0, 1, 2] })
-    expect(active.entries.map(e => e.id)).toEqual(['d', 'a', 'b', 'c'])
-    expect(active.cur).toBe(3)
+    expect(arrangeActiveWorkout(active, [[3], [0], [1, 2]])).toEqual({ indices: [3, 0, 1, 2] })
+    expect(shape(active)).toBe('d a b+c')
+    expect(active.entries[active.cur].id).toBe('c')
+  })
+  it('makes a superset of two exercises, the dropped one second', () => {
+    const active = workout()
+    expect(arrangeActiveWorkout(active, [[1, 2], [3, 0]])).toEqual({ indices: [1, 2, 3, 0] })
+    expect(shape(active)).toBe('b+c d+a')
+    expect(active.entries[active.cur].id).toBe('c')
+  })
+  it('adds an exercise to a superset, joins two of them, and takes one apart', () => {
+    let active = workout()
+    arrangeActiveWorkout(active, [[0], [1, 2, 3]])
+    expect(shape(active)).toBe('a b+c+d')
+    active = workout()
+    active.entries.push({ id: 'e', sg: 't' }, { id: 'f', sg: 't' })
+    arrangeActiveWorkout(active, [[0], [4, 5, 1, 2], [3]])
+    expect(shape(active)).toBe('a e+f+b+c d')
+    active = workout()
+    arrangeActiveWorkout(active, [[0], [1], [2], [3]])
+    expect(shape(active)).toBe('a b c d')
+    expect(active.entries.some(e => e.sg)).toBe(false)
+  })
+  it('keeps what was logged with its exercise', () => {
+    const active = { cur: 0, entries: [entry('a', { sets: [{ w: 50, r: 5, done: true }] }), entry('b'), entry('c')] }
+    arrangeActiveWorkout(active, [[1], [2, 0]])
+    expect(active.entries[2]).toMatchObject({ id: 'a', sets: [{ w: 50, r: 5, done: true }] })
   })
   it('changes nothing for the same order or one that does not fit', () => {
-    for (const order of [[0, 1, 2], [0, 1], [0, 0, 1], [0, 1, 7], null]) {
+    for (const groups of [[[0], [1, 2], [3]], [[0], [1, 2]], [[0], [0, 1], [2]], [[0], [1, 2], [7]], [[0, 1, 2, 3], []], null]) {
       const active = workout()
-      expect(orderActiveWorkoutUnits(active, order)).toBe(null)
+      expect(arrangeActiveWorkout(active, groups)).toBe(null)
       expect(active).toEqual(workout())
     }
   })

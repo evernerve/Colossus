@@ -86,7 +86,7 @@ import { bestSetFor } from '../lib/exercise-history.js'
 import { bindLiveActions } from '../lib/live-activity.js'
 import { bindWidgetActions } from '../lib/widget-logger.js'
 import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, isClusterSet, dropsOf, clustersOf, addDrop, addCluster, removeDropAt, removeClusterAt, setDropAt, setClusterAt, nextDropWeight, nextBurstReps, isSideSet, makeSideSet, setSideField, toggleSide, addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt, WEIGHT_ORIGIN_MANUAL, markWarmupEdited } from '../lib/workout-model.ts'
-import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry, moveActiveWorkoutUnitTo, orderActiveWorkoutUnits } from '../lib/active-workout-order.js'
+import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry, moveActiveWorkoutUnitTo, arrangeActiveWorkout } from '../lib/active-workout-order.js'
 import { lookOf } from '../lib/look.ts'
 import { layoutOptionsSheet } from '../components/LayoutOptions.jsx'
 import { useHold } from '../lib/use-hold.js'
@@ -1961,7 +1961,16 @@ function ActiveWorkout() {
     ui.stopWork()
     update(s => { remapMoved(s, moveActiveWorkoutUnitTo(s.active, at, toUnit)) }, true)
   }
-  const unitReorder = useListReorder(units.length, moveUnitTo)
+  // Dropped onto another exercise: the two are a superset, the dropped one after it.
+  const joinUnits = (from, onto) => {
+    const ui = useUI.getState()
+    if (ui.work || !units[from] || !units[onto]) return
+    ui.stopWork()
+    update(s => {
+      remapMoved(s, arrangeActiveWorkout(s.active, units.map((u, i) => (i === onto ? [...u, ...units[from]] : u)).filter((_, i) => i !== from)))
+    }, true)
+  }
+  const unitReorder = useListReorder(units.length, moveUnitTo, null, joinUnits)
   const [ordering, setOrdering] = useState(null)
   const openOrder = start => { if (units.length > 1 && !useUI.getState().work) { document.activeElement?.blur?.(); setOrdering({ start, ids: A.entries.map(e => e.id).join() }) } }
   const applyOrder = order => {
@@ -1969,7 +1978,7 @@ function ActiveWorkout() {
     update(s => {
       // Changed meanwhile (the watch added one): the places no longer mean the same exercises.
       if (s.active?.entries?.map(e => e.id).join() !== ordering.ids) return
-      remapMoved(s, orderActiveWorkoutUnits(s.active, order))
+      remapMoved(s, arrangeActiveWorkout(s.active, order))
     }, true)
   }
 
@@ -3196,7 +3205,7 @@ function ActiveWorkout() {
           // Finished and tapped open again: it says it can fold back, and does on a tap.
           const reopened = collapseOn && !isCur && !isCollapsed && openedHas(u.join('-')) && finished(u)
           return <section key={unitKeys[ui]} className={'wl-unit' + (isCur ? ' cur' : '')} data-exidx={u[0]} data-unit-key={u.join('-')}
-            data-slide data-reorder-row data-reorder-key={unitKeys[ui]} style={unitReorder.rowStyle(ui)}>
+            data-slide data-reorder-row data-reorder-key={unitKeys[ui]} data-join={unitReorder.onto(ui) || (unitReorder.held(ui) && unitReorder.joining) ? '' : undefined} style={unitReorder.rowStyle(ui)}>
             {(!dense || reopened || wc.exerciseButtons) && <div className="wl-hd" {...(working ? {} : unitReorder.press(ui))}>
               <span className="row" style={{ gap: 4 }}>
                 {units.length > 1 && !working && <button type="button" className="reorder-grip" aria-label={t('Move {0}', unitName)} title={t('Drag to reorder')} {...unitReorder.handle(ui)}>

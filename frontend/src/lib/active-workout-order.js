@@ -1,4 +1,5 @@
 import { supersetUnits } from './history.ts'
+import { groupSuperset, supersetOf } from './superset-group.ts'
 
 function moveTarget(active, index, direction) {
   if (!active || !Array.isArray(active.entries) || (direction !== -1 && direction !== 1)) return null
@@ -102,16 +103,23 @@ export function moveActiveWorkoutUnitTo(active, index, toUnit) {
   return { indices }
 }
 
-// The whole order at once, from the list a held exercise opens (components/ReorderExercises.jsx):
-// `order` holds the old unit positions in their new places. Same rules and result as the moves above.
-export function orderActiveWorkoutUnits(active, order) {
-  if (!active || !Array.isArray(active.entries) || !Array.isArray(order)) return null
-  const units = supersetUnits(active.entries)
-  if (order.length !== units.length || new Set(order).size !== units.length || order.some(u => !units[u])) return null
-  if (order.every((u, i) => u === i)) return null
-  const current = active.entries[active.cur]
-  const indices = order.flatMap(u => units[u])
-  active.entries.splice(0, active.entries.length, ...indices.map(i => active.entries[i]))
+// The order and the supersets at once, from the list a held exercise opens
+// (components/ReorderExercises.jsx), and for an exercise dropped onto another in the List layout:
+// `groups` holds the old entry indexes, one list per exercise or superset, as they should be. Every
+// entry has to be there once. The current exercise stays current; same result as the moves above.
+export function arrangeActiveWorkout(active, groups) {
+  if (!active || !Array.isArray(active.entries) || !Array.isArray(groups)) return null
+  const old = [...active.entries], flat = groups.flat()
+  if (flat.length !== old.length || new Set(flat).size !== old.length || flat.some(i => !old[i]) || groups.some(g => !g.length)) return null
+  const key = list => list.map(u => u.join()).join(' ')
+  if (key(groups) === key(supersetUnits(old))) return null
+  const current = old[active.cur]
+  for (const g of groups) {
+    const at = g.map(i => active.entries.indexOf(old[i]))
+    const now = supersetOf(active.entries, at[0])
+    if (now.length !== at.length || now.some(i => !at.includes(i))) groupSuperset(active, at[0], at.slice(1))
+  }
+  active.entries.splice(0, active.entries.length, ...flat.map(i => old[i]))
   if (current) active.cur = active.entries.indexOf(current)
-  return { indices }
+  return { indices: flat }
 }

@@ -238,6 +238,15 @@ body:has(.restwater.on) .whdr.one.stick{background:none}
 .wk-one .setrow:not(.done):not(.at) .stp .num{color:var(--label-2)}
 .wk-one .setrow{border-radius:16px;min-height:46px}
 
+/* An exercise held over another one: letting go makes the two a superset. */
+[data-reorder-row][data-join]{border-radius:16px;background:var(--fill-2);background:color-mix(in srgb,var(--set-d) 22%,var(--bg-el));box-shadow:0 0 0 2px var(--set-d)}
+.wk-order-ss{display:flex;align-items:center;gap:5px;color:var(--set-d);font-size:var(--fs-footnote);font-weight:650}
+.wk-order-ss>span{overflow:hidden;text-overflow:ellipsis}
+/* The one underneath steps back: the one in the hand says what they become. */
+.wk-order-r[data-join]:not([data-held])>*{opacity:0}
+.wk-order-r.ss .wk-order-n,.wk-order-r .wk-order-x{color:var(--set-d)}
+.wk-order-r .wk-order-x{flex:none;background:none}
+
 /* Settings → Layout options → Spacing in the workout (lib/look.ts): --wk-sp is 1 as designed. A row
    never gets lower than its fields, so a finger still hits them. */
 :root[data-wk-space] :is(.setrow,.setrow-side){padding-block:calc(6px*var(--wk-sp))}
@@ -262,7 +271,9 @@ body:has(.restwater.on) .whdr.one.stick{background:none}
 .dense .subrow .dmark{color:var(--on-pri);font-size:.75rem;font-weight:780}
 .setrow.at>.n:not(.is-w,.is-d,.is-f){color:var(--acc-ink)}
 /* a record is gold, everything else done is green */
-.setrow.rec,.setrow-side.rec{background:var(--fill)!important;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 22%,transparent))!important}
+/* Both fade out towards the ends of the row. */
+:root:not([data-green-sets]) .wk-sets.wk-sets .done.setrow{border-radius:0;background:var(--fill);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--green) 8.399999999999999%,transparent) 14%,color-mix(in srgb,var(--green) 20.4%,transparent) 32%,color-mix(in srgb,var(--green) 24%,transparent) 50%,color-mix(in srgb,var(--green) 20.4%,transparent) 68%,color-mix(in srgb,var(--green) 8.399999999999999%,transparent) 86%,transparent)}
+.setrow.rec,.setrow-side.rec{background:var(--fill)!important;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 10.5%,transparent) 14%,color-mix(in srgb,var(--gold) 25.5%,transparent) 32%,color-mix(in srgb,var(--gold) 30%,transparent) 50%,color-mix(in srgb,var(--gold) 25.5%,transparent) 68%,color-mix(in srgb,var(--gold) 10.5%,transparent) 86%,transparent)!important}
 :root .wk-sets.wk-sets :is(.setrow,.setrow-side).rec .chk.on{background:var(--gold);color:var(--on-gold)}
 .setrec{color:var(--gold-txt);font-weight:550}
 .setrec b{color:inherit}
